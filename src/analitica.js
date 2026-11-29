@@ -142,6 +142,19 @@ const porFecha = ventas.filter(v => v.fecha === fecha);
 return porFecha;
 }
 
+function clientesRecurrentes(ventas) {
+  const recurrentes = [];
+  for (let i = 0; i < ventas.length; i++) {
+    for (let j = i + 1; j < ventas.length; j++) {
+      if (ventas[i].cliente === ventas[j].cliente &&
+          !recurrentes.includes(ventas[i].cliente)) {
+        recurrentes.push(ventas[i].cliente);
+      }
+    }
+  }
+  return recurrentes;
+}
+  
 
 
 // ==========================================
@@ -181,7 +194,7 @@ console.log("Arreglo vacio (Medellin):", ventasPorCiudad(arregloVacio, "Medellí
 
 module.exports = {totalVendido, totalVendidoM, unidadesVendidas, unidadesVendidasM,
    ventaMayor, ticketPromedio, ventasPorCiudad, ventasPorCiudadM, valorVenta, 
-   totalPorCiudad, totalPorCiudadM, unidadesPorProducto, topProductosPorValor, ventasDelDia
+   totalPorCiudad, totalPorCiudadM, unidadesPorProducto, topProductosPorValor, ventasDelDia, clientesRecurrentes
 };
 
 

@@ -4,7 +4,7 @@ const {
   unidadesVendidas, unidadesVendidasM, 
   ventasPorCiudad, ventasPorCiudadM, ventaMayor, 
   ticketPromedio, valorVenta, totalPorCiudad,
-   totalPorCiudadM, unidadesPorProducto, topProductosPorValor
+   totalPorCiudadM, unidadesPorProducto, topProductosPorValor, clientesRecurrentes
 } = require("./analitica.js");
 
 const cicloTotalVendido = totalVendido(ventas);
@@ -32,3 +32,6 @@ console.log(unidadesProd && unidadesProd["Origen Huila 500 g"] === 7 ? "OK" : "D
 
 const top3 = topProductosPorValor(ventas, 3);
 console.log(Array.isArray(top3) && top3.length === 3 && top3[0] === "Origen Huila 500 g" ? "OK" : "DIFERENTE");
+
+const recurrentes = clientesRecurrentes(ventas);
+console.log(recurrentes.length === 3 && recurrentes.includes("C01") && recurrentes.includes("C02") && recurrentes.includes("C03") ? "OK" : "DIFERENTE");

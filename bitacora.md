@@ -231,3 +231,78 @@ Ejecutamos el banco de pruebas con 100, 1.000, 10.000 y 100.000 registros:
 * **`totalVendido`, `ventaMayor` y `totalPorCiudad` $\rightarrow O(n)$ (Complejidad Lineal):**
   * *En los números:* Las operaciones crecieron en relación 1 a 1 respecto al tamaño de los datos. Si multiplicamos los datos por 10, el esfuerzo fue exactamente 10 veces mayor.
   * *En el código:* Cada una tiene un solo ciclo (`for...of` o `.reduce`) que visita cada venta una única vez. Al no tener ciclos anidados (un ciclo dentro de otro), el trabajo jamás se dispara a $O(n^2)$.
+
+---
+
+## Diagnóstico de Rendimiento: Clientes Recurrentes (Ciclos Anidados)
+
+Investigamos el reporte de la gerencia, quien observó que la función `clientesRecurrentes` "se quedaba pensando varios minutos" al procesar el historial anual, a pesar de que funcionaba bien con los datos de prueba.
+
+### 1. Comprobación funcional
+Se probó la función con los 12 registros iniciales de `datos.js`. El resultado fue exitoso:
+* **Salida obtenida:** `['C01', 'C02', 'C03']`.
+* **Conclusión inicial:** La lógica es funcionalmente correcta con volúmenes pequeños, pero esconde un grave problema de escalabilidad.
+
+---
+
+### 2. Traza manual de comparaciones ($n = 5$ ventas)
+Analizamos cuántas veces se ejecuta la comparación interna `ventas[i].cliente === ventas[j].cliente`:
+
+* Con $i = 0$: $j$ compara con índices 1, 2, 3 y 4 $\rightarrow$ **4 comparaciones**
+* Con $i = 1$: $j$ compara con índices 2, 3 y 4 $\rightarrow$ **3 comparaciones**
+* Con $i = 2$: $j$ compara con índices 3 y 4 $\rightarrow$ **2 comparaciones**
+* Con $i = 3$: $j$ compara con índice 4 $\rightarrow$ **1 comparación**
+* Con $i = 4$: no hay elementos adelante $\rightarrow$ **0 comparaciones**
+
+**Total para 5 ventas:** $4 + 3 + 2 + 1 = \mathbf{10 \text{ comparaciones}}$.
+
+#### Generalización para $n$ ventas (Suma de Gauss):
+$$\text{Comparaciones} = \frac{n \times (n - 1)}{2} \approx \frac{n^2}{2}$$
+* Para **12 ventas:** $\frac{12 \times 11}{2} = \mathbf{66 \text{ comparaciones}}$ (instantáneo).
+* Para **100.000 ventas:** $\frac{100.000 \times 99.999}{2} \approx \mathbf{5.000.000.000 \text{ (cinco mil millones de comparaciones)}}$.
+
+---
+
+### 3. Mediciones de tiempo real (`src/diagnostico.js`)
+
+Utilizando `console.time` y `console.timeEnd`, medimos el tiempo de ejecución al duplicar el tamaño de entrada:
+
+| Ventas ($n$) | Tiempo medido | Comportamiento al duplicar $n$ |
+| :---: | :---: | :---: |
+| **1.000** | ~18 ms | Base de comparación |
+| **2.000** | ~40 ms | Aumenta $\approx 2.3 \times$ |
+| **4.000** | ~105 ms | Aumenta $\approx 2.6 \times$ |
+| **8.000** | ~481 ms | Aumenta $\approx 4.6 \times$ |
+| **16.000** | ~2.931 ms (~2.9 s) | Aumenta $\approx 6.1 \times$ |
+
+#### Análisis del crecimiento:
+En un algoritmo cuadrático puro $O(n^2)$, al duplicar el tamaño ($2n$), el esfuerzo se cuadruplica ($(2n)^2 = 4n^2$). En nuestras pruebas prácticas vemos que el tiempo no solo se multiplica por 4, sino que para 16.000 datos escala a más de 6 veces.
+
+---
+
+### 4. El Costo Oculto: `recurrentes.includes()`
+La razón por la cual el tiempo crece aún más rápido que $O(n^2)$ es la condición:
+`!recurrentes.includes(ventas[i].cliente)`
+
+* El método `.includes()` **no es instantáneo**: recorre linealmente el arreglo `recurrentes` de principio a fin ($O(k)$).
+* Al estar anidado dentro de dos ciclos `for`, en el peor caso la complejidad total degenera hacia **$O(n^3)$ (cúbica)** a medida que la lista de clientes recurrentes crece.
+
+---
+
+### 5. Estimaciones a gran escala
+
+* **Para 100.000 ventas:**  
+  Al crecer los datos 100 veces respecto a 1.000 ventas, el tiempo cuadrático escala $100^2 = 10.000$ veces:
+  $$0.018\text{ s} \times 10.000 \approx \mathbf{180 \text{ segundos (3 minutos)}}$$
+  *(No se ejecutó la prueba práctica de 100.000 ventas debido a que la estimación superaba el límite prudente de dos minutos para evitar congelar el entorno).*
+
+* **Para 1.000.000 de ventas (1 millón):**  
+  Al crecer 1.000 veces respecto a 1.000 ventas, el factor es $1.000^2 = 1.000.000$ de veces más tiempo:
+  $$0.018\text{ s} \times 1.000.000 \approx 18.000\text{ segundos} \approx \mathbf{5 \text{ horas}}$$
+
+---
+
+### 6. Conclusión para la Gerente (en lenguaje de negocio)
+
+> *"Imagine que para saber qué clientes compraron más de una vez en el año, un empleado toma la primera factura y la compara a mano contra todas las demás facturas del archivador. Luego toma la segunda factura y vuelve a recorrer todo el archivador hacia adelante. Con 12 facturas esto toma un segundo, pero con 100.000 facturas el sistema se ve obligado a realizar más de 5.000 millones de comparaciones manuales, sumado a revisar cada vez la lista de clientes ya anotados.  
+> El computador no está roto ni congelado: simplemente está atrapado haciendo una cantidad colosal de comparaciones repetitivas e innecesarias. Para solucionarlo, en la siguiente versión reemplazaremos esta búsqueda manual por un índice directo en memoria (como un cuaderno con pestañas alfabéticas), permitiendo que el reporte salga en menos de un segundo sin importar el tamaño del historial."*
