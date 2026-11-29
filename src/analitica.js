@@ -154,9 +154,25 @@ function clientesRecurrentes(ventas) {
   }
   return recurrentes;
 }
-  
 
+function totalCiudadCadena(ventas, ciudad){
+    const ciudadBuscada = ciudad.trim().toLowerCase();
+    const cadena = ventas.map(v => ({...v, ciudad: v.ciudad.trim().toLowerCase()})).
+    filter(c => c.ciudad === ciudadBuscada && c.cantidad > 0).map(p => valorVenta(p)).
+    reduce((acumulador, monto) => acumulador + monto, 0);
+    return cadena;
+}
 
+function totalCiudadUnaPasada(ventas, ciudad){
+      const ciudadBuscada = ciudad.trim().toLowerCase();
+      let acumulador = 0;
+      for(const v of ventas){
+         if(v.ciudad.trim().toLowerCase() === ciudadBuscada && v.cantidad > 0){
+            acumulador += valorVenta(v);
+         }
+      }
+      return acumulador;
+}
 // ==========================================
 // CASOS DE PRUEBA (Completo, 1 elemento, Vacío)
 // ==========================================
@@ -194,7 +210,8 @@ console.log("Arreglo vacio (Medellin):", ventasPorCiudad(arregloVacio, "Medellí
 
 module.exports = {totalVendido, totalVendidoM, unidadesVendidas, unidadesVendidasM,
    ventaMayor, ticketPromedio, ventasPorCiudad, ventasPorCiudadM, valorVenta, 
-   totalPorCiudad, totalPorCiudadM, unidadesPorProducto, topProductosPorValor, ventasDelDia, clientesRecurrentes
+   totalPorCiudad, totalPorCiudadM, unidadesPorProducto, topProductosPorValor, ventasDelDia, 
+   clientesRecurrentes, totalCiudadCadena, totalCiudadUnaPasada
 };
 
 

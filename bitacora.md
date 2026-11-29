@@ -306,3 +306,72 @@ La razón por la cual el tiempo crece aún más rápido que $O(n^2)$ es la condi
 
 > *"Imagine que para saber qué clientes compraron más de una vez en el año, un empleado toma la primera factura y la compara a mano contra todas las demás facturas del archivador. Luego toma la segunda factura y vuelve a recorrer todo el archivador hacia adelante. Con 12 facturas esto toma un segundo, pero con 100.000 facturas el sistema se ve obligado a realizar más de 5.000 millones de comparaciones manuales, sumado a revisar cada vez la lista de clientes ya anotados.  
 > El computador no está roto ni congelado: simplemente está atrapado haciendo una cantidad colosal de comparaciones repetitivas e innecesarias. Para solucionarlo, en la siguiente versión reemplazaremos esta búsqueda manual por un índice directo en memoria (como un cuaderno con pestañas alfabéticas), permitiendo que el reporte salga en menos de un segundo sin importar el tamaño del historial."*
+
+---
+
+## Análisis de Complejidad Espacial y Métodos Encadenados (MiniReto 7)
+
+Ante la inquietud del líder técnico sobre el consumo de memoria en un servidor de recursos limitados (*"¿Cuántas veces recorremos el arreglo? ¿Cuántos arreglos nuevos creamos en el camino?"*), comparamos el encadenamiento de métodos funcionales (`.map().filter().map().reduce()`) contra un recorrido tradicional de una sola pasada con acumulador (`for...of`).
+
+---
+
+### 1. Comparativa de Recursos: Cadena de Métodos vs. Una Pasada
+
+Evaluamos ambas implementaciones con un lote de **10.000 ventas sintéticas** (`src/verificar.js`), confirmando que ambas entregan exactamente el mismo resultado financiero (`$490.394.000`):
+
+| Métrica de Recursos | `totalCiudadCadena` (Funcional Encadenado) | `totalCiudadUnaPasada` (Recorrido Único) |
+| :--- | :---: | :---: |
+| **Recorridos completos del arreglo** | **4 pasadas** (`map` $\to$ `filter` $\to$ `map` $\to$ `reduce`) | **1 sola pasada** (`for...of`) |
+| **Arreglos intermedios creados** | **3 arreglos nuevos** en memoria Heap | **0 arreglos** (solo 1 variable primitiva acumuladora) |
+| **Complejidad Temporal (Tiempo)** | $O(4n) \to \mathbf{O(n)}$ | $\mathbf{O(n)}$ |
+| **Complejidad Espacial (Memoria)** | $\mathbf{O(n)}$ (Memoria auxiliar proporcional a $n$) | $\mathbf{O(1)}$ (Memoria adicional constante) |
+
+---
+
+### 2. Justificación Teórica: ¿Por qué ambas son $O(n)$ en tiempo si una recorre cuatro veces?
+
+En el análisis algorítmico formal mediante notación **Big O**, evaluamos cómo escala el tiempo de ejecución a medida que el tamaño de entrada tiende al infinito ($n \to \infty$):
+
+1. **Regla de eliminación de constantes multiplicativas:**  
+   La notación asintótica describe la *tasa de crecimiento* o la forma de la curva, no el conteo exacto de ciclos de CPU. Por convención matemática, las constantes se desestiman:
+   $$O(4n) = 4 \times O(n) \to O(n)$$
+2. **Comportamiento lineal:**  
+   Tanto si multiplicamos los datos por 10 con una pasada como con cuatro, en ambos casos el tiempo total se multiplicará proporcionalmente por 10. Ambas funciones describen una línea recta (crecimiento lineal).
+3. **Diferencia en el mundo real (Hardware):**  
+   Aunque asintóticamente pertenezcan a la misma familia $O(n)$, en la máquina real `totalCiudadUnaPasada` ejecuta aproximadamente $1/4$ de las operaciones de CPU y ahorra el costo de asignación e iteración sobre múltiples estructuras.
+
+---
+
+### 3. Clasificación de Complejidad Espacial del Motor Analítico
+
+Analizamos la memoria adicional (auxiliar) que requiere cada función del sistema sin contar los datos de entrada:
+
+#### A. Memoria Adicional Constante: $O(1)$
+Funciones que operan únicamente con variables primitivas (acumuladores, contadores o referencias) cuyo espacio no depende del volumen de ventas:
+
+* **`totalVendido` / `totalVendidoM`:** Solo mantiene una variable numérica para el total de ingresos.
+* **`unidadesVendidas` / `unidadesVendidasM`:** Acumula en un único número de unidades.
+* **`ventaMayor`:** Conserva una referencia a un objeto existente y una variable con el monto mayor.
+* **`ticketPromedio`:** Utiliza dos variables primitivas (`acumulado` y `contador`).
+* **`ventasPorCiudad` / `ventasPorCiudadM`:** Almacena solo la suma acumulada para la ciudad solicitada.
+* **`totalCiudadUnaPasada`:** Procesa en sitio sumando en un acumulador primitivo (`let acumulador = 0`).
+* **`totalPorCiudad` / `totalPorCiudadM`:** Agrupa en un objeto cuyas claves son las ciudades de la operación. Dado que el catálogo comercial de ciudades es pequeño y fijo ($c = 4$), el objeto ocupa un espacio delimitado que no crece con $n$.
+* **`topProductosPorValor`:** Agrupa los ingresos en un objeto acotado por el catálogo de productos ($p = 5$) y ordena una lista de longitud fija $p$. La memoria no depende de las miles de ventas, por lo que es $O(p) \approx O(1)$ relativo a $n$.
+
+#### B. Memoria Adicional Proporcional a los Datos: $O(n)$
+Funciones que construyen y almacenan nuevas estructuras en memoria proporcionales al volumen transaccional:
+
+* **`totalCiudadCadena`:** Crea 3 arreglos intermedios en la memoria RAM (el de normalización, el filtrado y el de valores monetarios).
+* **`ventasDelDia`:** Construye y retorna un nuevo arreglo con todas las transacciones que coinciden con la fecha solicitada ($O(k)$ donde en el peor caso $k \leq n$).
+* **`clientesRecurrentes`:** Mantiene un arreglo `recurrentes` en memoria que crece conforme se descubren más clientes repetidos en el historial.
+
+---
+
+### 4. Decisión de Arquitectura para Producción
+
+**Decisión adoptada:** Mantener **`totalCiudadUnaPasada`** como la implementación definitiva del motor para el cálculo por ciudad.
+
+**Justificación técnica y operativa:**
+* **Gestión de Recursos y Garbage Collector:** En un servidor de marketplace con memoria RAM reducida o en entornos *serverless*, crear tres arreglos intermedios para millones de transacciones fragmenta el heap y fuerza pausas frecuentes del recolector de basura (*Garbage Collector*), degradando la latencia de respuesta.
+* **Balance con Legibilidad:** Si bien la versión encadenada (`map().filter().reduce()`) es elegante y declarativa, un ciclo `for...of` con una condición clara y un acumulador sigue siendo código idiomático, limpio y autoexplicativo en JavaScript, ofreciendo la máxima eficiencia de memoria ($O(1)$) y un solo recorrido sin sacrificar la mantenibilidad del equipo.
+
