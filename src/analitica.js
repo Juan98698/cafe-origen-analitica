@@ -173,6 +173,21 @@ function totalCiudadUnaPasada(ventas, ciudad){
       }
       return acumulador;
 }
+
+function clientesRecurrentesSet(ventas){
+const vistos = new Set();
+const recurrentes = new Set();
+for(const v of ventas){
+  if(vistos.has(v.cliente)){
+    recurrentes.add(v.cliente);
+    
+  }else{
+    vistos.add(v.cliente);
+  }
+  
+}
+return Array.from(recurrentes);
+}
 // ==========================================
 // CASOS DE PRUEBA (Completo, 1 elemento, Vacío)
 // ==========================================
@@ -211,7 +226,7 @@ console.log("Arreglo vacio (Medellin):", ventasPorCiudad(arregloVacio, "Medellí
 module.exports = {totalVendido, totalVendidoM, unidadesVendidas, unidadesVendidasM,
    ventaMayor, ticketPromedio, ventasPorCiudad, ventasPorCiudadM, valorVenta, 
    totalPorCiudad, totalPorCiudadM, unidadesPorProducto, topProductosPorValor, ventasDelDia, 
-   clientesRecurrentes, totalCiudadCadena, totalCiudadUnaPasada
+   clientesRecurrentes, totalCiudadCadena, totalCiudadUnaPasada, clientesRecurrentesSet
 };
 
 
