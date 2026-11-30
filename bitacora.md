@@ -375,3 +375,20 @@ Funciones que construyen y almacenan nuevas estructuras en memoria proporcionale
 * **Gestión de Recursos y Garbage Collector:** En un servidor de marketplace con memoria RAM reducida o en entornos *serverless*, crear tres arreglos intermedios para millones de transacciones fragmenta el heap y fuerza pausas frecuentes del recolector de basura (*Garbage Collector*), degradando la latencia de respuesta.
 * **Balance con Legibilidad:** Si bien la versión encadenada (`map().filter().reduce()`) es elegante y declarativa, un ciclo `for...of` con una condición clara y un acumulador sigue siendo código idiomático, limpio y autoexplicativo en JavaScript, ofreciendo la máxima eficiencia de memoria ($O(1)$) y un solo recorrido sin sacrificar la mantenibilidad del equipo.
 
+---
+
+## Revisión por Pares del Informe de Rendimiento (MiniReto 8 - v0.2)
+
+Como parte del control de calidad previo a la entrega al marketplace, realizamos una revisión técnica cruzada del informe `RENDIMIENTO.md`.
+
+### Observación del revisor (Compañero de equipo):
+> *"Revisé la tabla y noté que clasificas `totalPorCiudad` y `topProductosPorValor` como memoria constante $O(1)$. Sin embargo, en el código veo que ambas crean objetos `{}` y listas auxiliares con `Object.entries()`. ¿Por qué no las consideras $O(n)$ si están creando estructuras nuevas en memoria?"*
+
+### Respuesta y justificación técnica registrada:
+> *"Es una excelente observación, ya que a primera vista cualquier estructura nueva parece memoria variable.  
+> La clave en Big O espacial es evaluar **contra qué variable crecen los datos**. La variable de entrada $n$ es el número de facturas o transacciones de venta.  
+> En `totalPorCiudad`, el objeto acumulador solo crea claves para las ciudades del negocio. Aunque procesemos 10.000 o 1.000.000 de ventas, el objeto nunca tendrá más de 4 propiedades fijas (Medellín, Bogotá, Cali, Pereira).  
+> De igual modo, en `topProductosPorValor`, la agregación y el arreglo para ordenar están acotados a los 5 productos del catálogo.  
+> Como el tamaño en memoria depende de un catálogo comercial fijo ($c = 4, p = 5$) y no de las transacciones ($n$), el consumo no escala con las ventas. Por tanto, respecto al volumen de ventas $n$, la memoria auxiliar es constante: $O(1)$."*
+
+
