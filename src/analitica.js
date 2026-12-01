@@ -31,10 +31,10 @@ function unidadesVendidas(ventas) {
   return acumulador;
 }
 
-function unidadesVendidasM(ventas){
-  return ventas.reduce((acumulador, v) =>{
-    return v.cantidad > 0 ? 
-    acumulador + v.cantidad : acumulador;
+function unidadesVendidasM(ventas) {
+  return ventas.reduce((acumulador, v) => {
+    return v.cantidad > 0 ?
+      acumulador + v.cantidad : acumulador;
   }, 0);
 }
 
@@ -76,49 +76,51 @@ function ventasPorCiudad(ventas, ciudad) {
   return acumulador;
 }
 
-function ventasPorCiudadM(ventas, ciudad){
+function ventasPorCiudadM(ventas, ciudad) {
   const ciudadBuscada = ciudad.trim().toLowerCase();
-return ventas.reduce((acumulador, v) =>{return v.ciudad.trim().toLowerCase() === ciudadBuscada && v.cantidad > 0 ?
-  acumulador + valorVenta(v) : acumulador
-},0);
+  return ventas.reduce((acumulador, v) => {
+    return v.ciudad.trim().toLowerCase() === ciudadBuscada && v.cantidad > 0 ?
+      acumulador + valorVenta(v) : acumulador
+  }, 0);
 
 }
 
-function totalPorCiudad(ventas){
-    const porCiudad = {};
-    const normalizar = texto => texto.trim().toLowerCase();
-    for (const v of ventas) {
+function totalPorCiudad(ventas) {
+  const porCiudad = {};
+  const normalizar = texto => texto.trim().toLowerCase();
+  for (const v of ventas) {
     const ciudad = normalizar(v.ciudad);
     if (porCiudad[ciudad] === undefined) {
-        porCiudad[ciudad] = 0;
+      porCiudad[ciudad] = 0;
     }
     porCiudad[ciudad] += valorVenta(v);
+  }
+  return porCiudad;
+
 }
+
+function totalPorCiudadM(ventas) {
+  const normalizar = texto => texto.trim().toLowerCase();
+  return ventas.reduce((porCiudad, v) => {
+    const ciudad = normalizar(v.ciudad);
+    if (porCiudad[ciudad] === undefined) {
+      porCiudad[ciudad] = 0;
+    }
+    porCiudad[ciudad] += valorVenta(v);
     return porCiudad;
+  }, {});
 
 }
 
-function totalPorCiudadM(ventas){
-const normalizar = texto => texto.trim().toLowerCase();
-return ventas.reduce((porCiudad,v) => { const ciudad = normalizar(v.ciudad);
-if (porCiudad[ciudad] === undefined) {
-    porCiudad[ciudad] = 0;
-}
-porCiudad[ciudad] += valorVenta(v);
-return porCiudad;
-},{});
+function unidadesPorProducto(ventas) {
+  return ventas.reduce((porProducto, v) => {
+    if (porProducto[v.producto] === undefined) {
+      porProducto[v.producto] = 0;
+    }
+    porProducto[v.producto] += v.cantidad;
+    return porProducto;
+  }, {});
 
-}
-
-function unidadesPorProducto(ventas){
-  return ventas.reduce((porProducto,v) => {
-if(porProducto[v.producto] === undefined){
-  porProducto[v.producto] = 0;
-}
-porProducto[v.producto] += v.cantidad;
-  return porProducto;
-  },{});
-  
 }
 function topProductosPorValor(ventas, k) {
   // Paso 1: Sumar el dinero generado por cada producto (ignorando ventas con cantidad <= 0)
@@ -131,15 +133,15 @@ function topProductosPorValor(ventas, k) {
     }
     return acumulador;
   }, {});
-  
+
   const ranking = Object.entries(dineroPorProducto).sort((a, b) => b[1] - a[1]);
   const seleccionados = k !== undefined ? ranking.slice(0, k) : ranking;
   return seleccionados.map(item => item[0]);
 }
 
-function ventasDelDia(ventas, fecha){
-const porFecha = ventas.filter(v => v.fecha === fecha);
-return porFecha;
+function ventasDelDia(ventas, fecha) {
+  const porFecha = ventas.filter(v => v.fecha === fecha);
+  return porFecha;
 }
 
 function clientesRecurrentes(ventas) {
@@ -147,7 +149,7 @@ function clientesRecurrentes(ventas) {
   for (let i = 0; i < ventas.length; i++) {
     for (let j = i + 1; j < ventas.length; j++) {
       if (ventas[i].cliente === ventas[j].cliente &&
-          !recurrentes.includes(ventas[i].cliente)) {
+        !recurrentes.includes(ventas[i].cliente)) {
         recurrentes.push(ventas[i].cliente);
       }
     }
@@ -155,39 +157,63 @@ function clientesRecurrentes(ventas) {
   return recurrentes;
 }
 
-function totalCiudadCadena(ventas, ciudad){
-    const ciudadBuscada = ciudad.trim().toLowerCase();
-    const cadena = ventas.map(v => ({...v, ciudad: v.ciudad.trim().toLowerCase()})).
+function totalCiudadCadena(ventas, ciudad) {
+  const ciudadBuscada = ciudad.trim().toLowerCase();
+  const cadena = ventas.map(v => ({ ...v, ciudad: v.ciudad.trim().toLowerCase() })).
     filter(c => c.ciudad === ciudadBuscada && c.cantidad > 0).map(p => valorVenta(p)).
     reduce((acumulador, monto) => acumulador + monto, 0);
-    return cadena;
+  return cadena;
 }
 
-function totalCiudadUnaPasada(ventas, ciudad){
-      const ciudadBuscada = ciudad.trim().toLowerCase();
-      let acumulador = 0;
-      for(const v of ventas){
-         if(v.ciudad.trim().toLowerCase() === ciudadBuscada && v.cantidad > 0){
-            acumulador += valorVenta(v);
-         }
-      }
-      return acumulador;
-}
-
-function clientesRecurrentesSet(ventas){
-const vistos = new Set();
-const recurrentes = new Set();
-for(const v of ventas){
-  if(vistos.has(v.cliente)){
-    recurrentes.add(v.cliente);
-    
-  }else{
-    vistos.add(v.cliente);
+function totalCiudadUnaPasada(ventas, ciudad) {
+  const ciudadBuscada = ciudad.trim().toLowerCase();
+  let acumulador = 0;
+  for (const v of ventas) {
+    if (v.ciudad.trim().toLowerCase() === ciudadBuscada && v.cantidad > 0) {
+      acumulador += valorVenta(v);
+    }
   }
-  
+  return acumulador;
 }
-return Array.from(recurrentes);
+
+function clientesRecurrentesSet(ventas) {
+  const vistos = new Set();
+  const recurrentes = new Set();
+  for (const v of ventas) {
+    if (vistos.has(v.cliente)) {
+      recurrentes.add(v.cliente);
+
+    } else {
+      vistos.add(v.cliente);
+    }
+
+  }
+  return Array.from(recurrentes);
 }
+
+function comprasPorCliente(ventas) {
+  const mapa = new Map();
+  for (const v of ventas) {
+    if (mapa.has(v.cliente)) {
+      mapa.set(v.cliente, mapa.get(v.cliente) + 1);
+    } else {
+      mapa.set(v.cliente, 1);
+    }
+  }
+  return mapa;
+}
+
+function clientesRecurrentesMap(ventas) {
+  const conteos = comprasPorCliente(ventas);
+  const recurrentes = [];
+  for (const [cliente, compras] of conteos) {
+    if (compras > 1) {
+      recurrentes.push(cliente);
+    }
+  }
+  return recurrentes;
+}
+
 // ==========================================
 // CASOS DE PRUEBA (Completo, 1 elemento, Vacío)
 // ==========================================
@@ -223,10 +249,12 @@ console.log("Un solo elemento (Medellin):", ventasPorCiudad(unElemento, "Medell�
 console.log("Arreglo vacio (Medellin):", ventasPorCiudad(arregloVacio, "Medellín"));
 */
 
-module.exports = {totalVendido, totalVendidoM, unidadesVendidas, unidadesVendidasM,
-   ventaMayor, ticketPromedio, ventasPorCiudad, ventasPorCiudadM, valorVenta, 
-   totalPorCiudad, totalPorCiudadM, unidadesPorProducto, topProductosPorValor, ventasDelDia, 
-   clientesRecurrentes, totalCiudadCadena, totalCiudadUnaPasada, clientesRecurrentesSet
+module.exports = {
+  totalVendido, totalVendidoM, unidadesVendidas, unidadesVendidasM,
+  ventaMayor, ticketPromedio, ventasPorCiudad, ventasPorCiudadM, valorVenta,
+  totalPorCiudad, totalPorCiudadM, unidadesPorProducto, topProductosPorValor, ventasDelDia,
+  clientesRecurrentes, totalCiudadCadena, totalCiudadUnaPasada, clientesRecurrentesSet,
+  comprasPorCliente, clientesRecurrentesMap
 };
 
 

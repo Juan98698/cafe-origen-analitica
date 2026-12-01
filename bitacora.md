@@ -392,3 +392,51 @@ Como parte del control de calidad previo a la entrega al marketplace, realizamos
 > Como el tamaño en memoria depende de un catálogo comercial fijo ($c = 4, p = 5$) y no de las transacciones ($n$), el consumo no escala con las ventas. Por tanto, respecto al volumen de ventas $n$, la memoria auxiliar es constante: $O(1)$."*
 
 
+---
+
+## Optimización de Clientes Recurrentes con `Set` y `Map` (MiniReto 9)
+
+Para cumplir con la exigencia del marketplace (responder en menos de 1 segundo con 100.000 ventas), aplicamos el método de resolución de retos en seis fases y reemplazamos la búsqueda cuadrática por estructuras de acceso constante.
+
+### 1. Método de resolución aplicado
+
+1. **Entender el problema:**
+   * **Entrada:** Arreglo `ventas` con objetos de transacción (cada uno con su `cliente`).
+   * **Salida:** Arreglo de códigos de cliente (`string[]`) que tengan más de una compra registrada, sin duplicados.
+   * **Restricción:** Procesar `100.000` ventas en menos de `1 segundo`.
+
+2. **Ejemplos y casos borde:**
+   * Arreglo vacío (`[]`) o con 1 sola venta $\rightarrow$ `[]`.
+   * Todos los clientes distintos $\rightarrow$ `[]`.
+   * Un mismo cliente con 3 o más compras $\rightarrow$ debe aparecer una sola vez en el resultado.
+   * Datos del Día 1 (`12` ventas) $\rightarrow$ `['C01', 'C02', 'C03']`.
+   * *Nota de orden:* Según la estructura usada, los clientes pueden salir en orden diferente; por eso las pruebas comparan los arreglos ordenados con `.sort()`.
+
+3. **Solución de fuerza bruta y su complejidad:**
+   * La función original `clientesRecurrentes` usa dos ciclos `for` anidados para comparar cada venta contra las siguientes, sumado a `!recurrentes.includes(...)` en cada coincidencia.
+   * Esto produce una complejidad temporal cuadrática **$O(n^2)$** (y hasta **$O(n^3)$** en el peor caso por el `.includes()`), lo que dispara el tiempo a varios minutos con `100.000` registros.
+
+4. **Idea de optimización:**
+   * En vez de volver a recorrer todo el arreglo para preguntar *"¿ya vi a este cliente?"*, guardamos los clientes vistos en una estructura hash (`Set` o `Map`) que permite consultar e insertar en tiempo constante **$O(1)$** en promedio. Así recorremos las ventas una sola vez: **$O(n)$**.
+
+5. **Implementación (`src/analitica.js`):**
+   * **`clientesRecurrentesSet(ventas)`:** Usa un `Set` (`vistos`) para recordar quién ya compró y otro `Set` (`recurrentes`) para guardar sin duplicados a quienes repiten compra.
+   * **`comprasPorCliente(ventas)` y `clientesRecurrentesMap(ventas)`:** Construye un `Map` contando cuántas veces compró cada cliente (`set`, `get`, `has`) y luego filtra quienes superan `1` compra.
+
+6. **Pruebas y mediciones (`src/verificar.js` y `src/diagnostico.js`):**
+   * **Equivalencia funcional:** Con `verificarRecurrentes` comprobamos que las tres versiones (`Original`, `Set` y `Map`) devuelven exactamente los mismos clientes ordenados tanto en los 12 datos del Día 1 como en `5.000` ventas generadas (`OK`).
+   * **Medición de tiempos con `console.time`:**
+
+| Ventas ($n$) | `Original` ($O(n^2)$) | `clientesRecurrentesSet` ($O(n)$) | `clientesRecurrentesMap` ($O(n)$) |
+| :---: | :---: | :---: | :---: |
+| **1.000** | 25.367 ms | 1.050 ms | 1.285 ms |
+| **10.000** | 517.919 ms | 5.297 ms | 1.992 ms |
+| **100.000** | *Omitida (tarda minutos)* | **13.738 ms** | **16.226 ms** |
+
+---
+
+### 2. Análisis del intercambio Tiempo vs. Memoria (*Time-Space Tradeoff*)
+
+* **¿Qué ganamos en tiempo?** Pasamos de una curva cuadrática (que en `10.000` datos ya tardaba medio segundo y en `100.000` tardaría minutos) a una solución lineal que resuelve `100.000` ventas en **~14–16 ms**, más de 60 veces por debajo del límite de 1 segundo.
+* **¿Qué pagamos en memoria?** Para lograr búsquedas $O(1)$ tuvimos que pasar de memoria casi constante a una **complejidad espacial $O(n)$**. A diferencia de `totalPorCiudad` (donde solo hay 4 ciudades fijas), tanto `vistos` en el `Set` como el `Map` almacenan en RAM todos los clientes distintos encontrados (en nuestro generador, hasta $n/3$ clientes únicos).
+* **Conclusión:** En producción este intercambio vale totalmente la pena: sacrificar unos pocos megabytes de RAM para bajar la respuesta de minutos a milisegundos hace viable el reporte en tiempo real para el marketplace.

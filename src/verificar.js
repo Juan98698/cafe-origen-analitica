@@ -1,11 +1,11 @@
 const { ventas } = require("./datos.js");
-const { 
-  totalVendido, totalVendidoM, 
-  unidadesVendidas, unidadesVendidasM, 
-  ventasPorCiudad, ventasPorCiudadM, ventaMayor, 
+const {
+  totalVendido, totalVendidoM,
+  unidadesVendidas, unidadesVendidasM,
+  ventasPorCiudad, ventasPorCiudadM, ventaMayor,
   ticketPromedio, valorVenta, totalPorCiudad,
-   totalPorCiudadM, unidadesPorProducto, topProductosPorValor, clientesRecurrentes, 
-    totalCiudadCadena, totalCiudadUnaPasada
+  totalPorCiudadM, unidadesPorProducto, topProductosPorValor, clientesRecurrentes,
+  totalCiudadCadena, totalCiudadUnaPasada, clientesRecurrentesMap, clientesRecurrentesSet, comprasPorCliente
 } = require("./analitica.js");
 
 const { generarVentas } = require("./generador.js");
@@ -43,3 +43,16 @@ const lote10k = generarVentas(10000);
 const resultadoCadena = totalCiudadCadena(lote10k, "Medellín");
 const resultadoUnaPasada = totalCiudadUnaPasada(lote10k, "Medellín");
 console.log(resultadoCadena === resultadoUnaPasada ? "OK" : "DIFERENTE");
+
+const lote5k = generarVentas(5000);
+
+function verificarRecurrentes(datos) {
+  // Aquí dentro las const son LOCALES: nacen y mueren en cada llamada
+  const orig = JSON.stringify(clientesRecurrentes(datos).sort());
+  const set = JSON.stringify(clientesRecurrentesSet(datos).sort());
+  const map = JSON.stringify(clientesRecurrentesMap(datos).sort());
+  return orig === set && set === map ? "OK" : "DIFERENTE";
+}
+
+console.log("Recurrentes Día 1:", verificarRecurrentes(ventas));
+console.log("Recurrentes 5k:", verificarRecurrentes(lote5k));
