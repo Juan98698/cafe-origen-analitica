@@ -1,3 +1,4 @@
+const { catalogo } = require("./catalogo.js");
 const { ventas } = require("./datos.js");
 const {
   totalVendido, totalVendidoM,

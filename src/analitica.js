@@ -1,4 +1,6 @@
 const { ventas } = require("./datos.js");
+const { catalogo } = require("./catalogo.js");
+
 const valorVenta = (venta) => venta.cantidad * venta.precio;
 
 // Funcion total vendido
