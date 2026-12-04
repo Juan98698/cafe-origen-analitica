@@ -216,6 +216,49 @@ function clientesRecurrentesMap(ventas) {
   return recurrentes;
 }
 
+function comboRegaloFuerzaBruta(catalogo, valor) {
+
+  for (let i = 0; i < catalogo.length; i++) {
+    for (let j = i + 1; j < catalogo.length; j++) {
+      const sumaTotal = (catalogo[i].precio + catalogo[j].precio);
+      if (sumaTotal === valor) return [catalogo[i], catalogo[j]];
+
+    }
+
+  }
+  return null;
+}
+
+function comboRegaloOptimizado(catalogo, valor) {
+  const vistos = new Map();
+  for (const item of catalogo){
+    const complemento = valor - item.precio;
+    if (vistos.has(complemento)) {
+      return [vistos.get(complemento), item];
+    }
+    else {
+      vistos.set(item.precio, item);
+    }
+    
+
+  }
+  return null;
+}
+
+function productoEstrellaPorCiudad(ventas){
+  const conteo = new Map();
+  
+  for (const v of ventas){
+    const ciudad = v.ciudad.trim().toLowerCase();
+    if (v.cantidad <=0) continue;
+    if(conteo.has(ciudad)){
+      conteo.set(ciudad, conteo.get(ciudad)+1);
+    }else{
+      conteo.set(ciudad, 1);
+    }
+  }
+return conteo 
+}
 // ==========================================
 // CASOS DE PRUEBA (Completo, 1 elemento, Vacío)
 // ==========================================
@@ -256,7 +299,7 @@ module.exports = {
   ventaMayor, ticketPromedio, ventasPorCiudad, ventasPorCiudadM, valorVenta,
   totalPorCiudad, totalPorCiudadM, unidadesPorProducto, topProductosPorValor, ventasDelDia,
   clientesRecurrentes, totalCiudadCadena, totalCiudadUnaPasada, clientesRecurrentesSet,
-  comprasPorCliente, clientesRecurrentesMap
+  comprasPorCliente, clientesRecurrentesMap, comboRegaloFuerzaBruta, comboRegaloOptimizado
 };
 
 

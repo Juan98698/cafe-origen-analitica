@@ -6,7 +6,8 @@ const {
   ventasPorCiudad, ventasPorCiudadM, ventaMayor,
   ticketPromedio, valorVenta, totalPorCiudad,
   totalPorCiudadM, unidadesPorProducto, topProductosPorValor, clientesRecurrentes,
-  totalCiudadCadena, totalCiudadUnaPasada, clientesRecurrentesMap, clientesRecurrentesSet, comprasPorCliente
+  totalCiudadCadena, totalCiudadUnaPasada, clientesRecurrentesMap, clientesRecurrentesSet,
+   comprasPorCliente,comboRegaloFuerzaBruta, comboRegaloOptimizado
 } = require("./analitica.js");
 
 const { generarVentas } = require("./generador.js");
@@ -57,3 +58,6 @@ function verificarRecurrentes(datos) {
 
 console.log("Recurrentes Día 1:", verificarRecurrentes(ventas));
 console.log("Recurrentes 5k:", verificarRecurrentes(lote5k));
+
+console.log(comboRegaloFuerzaBruta(catalogo, 87000));
+console.log(comboRegaloOptimizado(catalogo, 61000));

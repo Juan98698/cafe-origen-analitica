@@ -1,3 +1,5 @@
+
+
 const catalogo = [
   { producto: "Origen Nariño 250 g", precio: 26000 },
   { producto: "Origen Huila 500 g", precio: 42000 },
