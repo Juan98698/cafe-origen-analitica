@@ -246,18 +246,17 @@ function comboRegaloOptimizado(catalogo, valor) {
 }
 
 function productoEstrellaPorCiudad(ventas){
-  const conteo = new Map();
+  const porCiudad = new Map();
   
   for (const v of ventas){
-    const ciudad = v.ciudad.trim().toLowerCase();
     if (v.cantidad <=0) continue;
-    if(conteo.has(ciudad)){
-      conteo.set(ciudad, conteo.get(ciudad)+1);
-    }else{
-      conteo.set(ciudad, 1);
+    const ciudad = v.ciudad.trim().toLowerCase();
+    if(!porCiudad.has(ciudad)){
+      porCiudad.set(ciudad, new Map());
     }
+    const mapaProductos = porCiudad.get(ciudad);
   }
-return conteo 
+return porCiudad; 
 }
 // ==========================================
 // CASOS DE PRUEBA (Completo, 1 elemento, Vacío)
