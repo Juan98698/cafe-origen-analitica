@@ -7,7 +7,7 @@ const {
   ticketPromedio, valorVenta, totalPorCiudad,
   totalPorCiudadM, unidadesPorProducto, topProductosPorValor, clientesRecurrentes,
   totalCiudadCadena, totalCiudadUnaPasada, clientesRecurrentesMap, clientesRecurrentesSet,
-   comprasPorCliente,comboRegaloFuerzaBruta, comboRegaloOptimizado
+   comprasPorCliente,comboRegaloFuerzaBruta, comboRegaloOptimizado, productoEstrellaPorCiudad, primerClienteUnico
 } = require("./analitica.js");
 
 const { generarVentas } = require("./generador.js");
@@ -59,5 +59,22 @@ function verificarRecurrentes(datos) {
 console.log("Recurrentes Día 1:", verificarRecurrentes(ventas));
 console.log("Recurrentes 5k:", verificarRecurrentes(lote5k));
 
-console.log(comboRegaloFuerzaBruta(catalogo, 87000));
-console.log(comboRegaloOptimizado(catalogo, 61000));
+console.log("Combo 87k (Bruta):", comboRegaloFuerzaBruta(catalogo, 87000));
+console.log("Combo 87k (Opt):", comboRegaloOptimizado(catalogo, 87000));
+console.log("Combo 61k (Opt):", comboRegaloOptimizado(catalogo, 61000));
+console.log("Combo 50k (Sin solución):", comboRegaloOptimizado(catalogo, 50000));
+
+console.log("Producto estrella Día 1:", productoEstrellaPorCiudad(ventas));
+console.log("Producto estrella vacío:", productoEstrellaPorCiudad([]));
+
+const ventasTodosRepetidos = [
+  { id: 1, cliente: "C01", cantidad: 1 },
+  { id: 2, cliente: "C02", cantidad: 2 },
+  { id: 3, cliente: "C01", cantidad: 1 },
+  { id: 4, cliente: "C02", cantidad: 1 },
+  { id: 5, cliente: "C03", cantidad: 0 } // Venta inválida: debe ignorarse
+];
+
+console.log("Primer único Día 1:", primerClienteUnico(ventas));
+console.log("Primer único vacío:", primerClienteUnico([]));
+console.log("Primer único todos repetidos:", primerClienteUnico(ventasTodosRepetidos));

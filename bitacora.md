@@ -440,3 +440,66 @@ Para cumplir con la exigencia del marketplace (responder en menos de 1 segundo c
 * **¿Qué ganamos en tiempo?** Pasamos de una curva cuadrática (que en `10.000` datos ya tardaba medio segundo y en `100.000` tardaría minutos) a una solución lineal que resuelve `100.000` ventas en **~14–16 ms**, más de 60 veces por debajo del límite de 1 segundo.
 * **¿Qué pagamos en memoria?** Para lograr búsquedas $O(1)$ tuvimos que pasar de memoria casi constante a una **complejidad espacial $O(n)$**. A diferencia de `totalPorCiudad` (donde solo hay 4 ciudades fijas), tanto `vistos` en el `Set` como el `Map` almacenan en RAM todos los clientes distintos encontrados (en nuestro generador, hasta $n/3$ clientes únicos).
 * **Conclusión:** En producción este intercambio vale totalmente la pena: sacrificar unos pocos megabytes de RAM para bajar la respuesta de minutos a milisegundos hace viable el reporte en tiempo real para el marketplace.
+
+---
+
+## Patrones de Complementos y Frecuencias con `Map` (MiniReto 10)
+
+Para la campaña de fin de año comercial construimos el catálogo oficial en [src/catalogo.js](src/catalogo.js) (`8` productos) e implementamos tres nuevos análisis usando diccionarios clave-valor (`Map`) en tiempo lineal.
+
+### 1. Combos de Tarjeta Regalo (`comboRegaloFuerzaBruta` vs. `comboRegaloOptimizado`)
+
+* **Fuerza bruta (`comboRegaloFuerzaBruta`):** Compara todos los pares posibles con dos ciclos `for` anidados ($j = i + 1$). Su complejidad es **$O(n^2)$ en tiempo** ($\frac{n(n-1)}{2}$ comparaciones) y **$O(1)$ en espacio**.
+* **Optimización con `Map` (`comboRegaloOptimizado`):** Recorre el catálogo una sola vez calculando en cada producto el monto faltante (`complemento = valor - item.precio`) y consultando si ese complemento ya fue visto en tiempo promedio $O(1)$.
+* **Resultados verificados:**
+  * `$87.000` $\rightarrow$ `Origen Huila 500 g` ($42.000) + `Origen Sierra 500 g` ($45.000).
+  * `$61.000` $\rightarrow$ `Origen Nariño 250 g` ($26.000) + `Taza de cerámica` ($35.000).
+  * `$50.000` (sin combinación posible) $\rightarrow$ `null`.
+
+#### Traza paso a paso de `comboRegaloOptimizado(catalogo, 87000)`
+
+| Paso | Producto actual | Precio | Complemento buscado (`87000 - precio`) | ¿Está en `vistos`? | Acción en `vistos` / Retorno |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| 1 | `Origen Nariño 250 g` | 26.000 | 61.000 | No | Guarda `26000 => Origen Nariño 250 g` |
+| 2 | `Origen Huila 500 g` | 42.000 | 45.000 | No | Guarda `42000 => Origen Huila 500 g` |
+| 3 | `Origen Sierra 500 g` | 45.000 | **42.000** | **Sí** | **Retorna `[Origen Huila 500 g, Origen Sierra 500 g]`** |
+
+*(Al encontrar la pareja en el paso 3, finaliza de inmediato sin recorrer los 5 productos restantes).*
+
+---
+
+### 2. Producto Estrella por Ciudad (`productoEstrellaPorCiudad`)
+
+Agrupa las ventas válidas (`cantidad > 0`) normalizando el nombre de cada ciudad dentro de un `Map` anidado (`ciudad => Map(producto => apariciones)`), y luego selecciona el producto más frecuente de cada plaza:
+
+* **Resultado con datos del Día 1:**
+  * `medellín` $\rightarrow$ `Origen Huila 500 g`
+  * `bogotá` $\rightarrow$ `Origen Nariño 250 g`
+  * `cali` $\rightarrow$ `Prensa francesa`
+  * `pereira` $\rightarrow$ `Origen Huila 500 g`
+* **Regla de desempate documentada:** Al comparar con `frecuencia > mayorFrecuencia` (mayor estricto), en caso de empate gana **el primer producto que alcanza la frecuencia máxima según el orden cronológico de las ventas**. Por ejemplo, en Cali tanto `Prensa francesa` (`id: 3`) como `Origen Sierra 500 g` (`id: 9`) tuvieron 1 venta válida (el registro `id: 8` de `Origen Huila 500 g` tenía `cantidad: 0` y fue ignorado), por lo que ganó `Prensa francesa`.
+* **Caso borde (`[]`):** Retorna un `Map` vacío (`Map(0) {}`).
+
+---
+
+### 3. Primer Cliente Único (`primerClienteUnico`)
+
+Identifica al primer cliente en orden de aparición que realizó una sola compra válida (`cantidad > 0`) en todo el historial mediante **dos recorridos consecutivos**:
+
+1. **Primer recorrido:** Llena un `Map` (`apariciones`) contando cuántas ventas válidas tiene cada cliente.
+2. **Segundo recorrido:** Recorre nuevamente `ventas` en orden cronológico y retorna inmediatamente (`return v.cliente`) al primero cuyo conteo en el `Map` sea exactamente `1`.
+* **Casos probados:**
+  * Datos del Día 1 $\rightarrow$ `"C04"`.
+  * Arreglo vacío (`[]`) $\rightarrow$ `null`.
+  * Todos los clientes repetidos (incluyendo una venta inválida con `cantidad: 0`) $\rightarrow$ `null`.
+
+---
+
+### 4. Resumen de Complejidad del MiniReto 10
+
+| Función | Tiempo | Espacio | Justificación |
+| :--- | :---: | :---: | :--- |
+| `comboRegaloFuerzaBruta` | $O(n^2)$ | $O(1)$ | Dos ciclos anidados probando todos los pares sin memoria auxiliar. |
+| `comboRegaloOptimizado` | **$O(n)$** | $O(n)$ | Un solo recorrido por el catálogo con búsqueda del complemento en `Map` ($O(1)$). |
+| `productoEstrellaPorCiudad` | **$O(n)$** | $O(n)$ | Primer recorrido $O(n)$ y segundo bloque sobre un total de entradas $\le n$ ($O(2n) \to O(n)$). En memoria almacena hasta $O(C + \sum P_i) \le O(n)$. |
+| `primerClienteUnico` | **$O(n)$** | $O(n)$ | Dos recorridos consecutivos no anidados ($O(n) + O(n) = O(2n) \to O(n)$) y un `Map` de hasta $k \le n$ clientes únicos. |

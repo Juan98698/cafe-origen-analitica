@@ -245,20 +245,55 @@ function comboRegaloOptimizado(catalogo, valor) {
   return null;
 }
 
-function productoEstrellaPorCiudad(ventas){
-  const conteo = new Map();
-  
-  for (const v of ventas){
-    const ciudad = v.ciudad.trim().toLowerCase();
-    if (v.cantidad <=0) continue;
-    if(conteo.has(ciudad)){
-      conteo.set(ciudad, conteo.get(ciudad)+1);
-    }else{
-      conteo.set(ciudad, 1);
+  function productoEstrellaPorCiudad(ventas) {
+    const conteo = new Map();
+
+    for (const v of ventas) {
+      const ciudad = v.ciudad.trim().toLowerCase();
+      if (v.cantidad <= 0) continue;
+
+      if (!conteo.has(ciudad)) {
+        conteo.set(ciudad, new Map());
+      }
+
+      const frecuencias = conteo.get(ciudad);
+      frecuencias.set(v.producto, (frecuencias.get(v.producto) ?? 0) + 1);
     }
+
+    const ganadores = new Map();
+    for (const [ciudad, frecuencias] of conteo) {
+      let productoGanador = null;
+      let mayorFrecuencia = 0;
+
+      for (const [producto, frecuencia] of frecuencias) {
+        if (frecuencia > mayorFrecuencia) {
+          productoGanador = producto;
+          mayorFrecuencia = frecuencia;
+        }
+      }
+
+      ganadores.set(ciudad, productoGanador);
+    }
+
+    return ganadores;
   }
-return conteo 
-}
+function primerClienteUnico(ventas){
+  const apariciones = new Map();
+   for(const v of ventas){
+    if(v.cantidad <= 0)continue;
+    if (apariciones.has(v.cliente)) {
+      apariciones.set(v.cliente, apariciones.get(v.cliente) + 1);
+    }else{
+      apariciones.set(v.cliente, 1);
+    }
+   }
+   for(const v of ventas){
+    if(v.cantidad <= 0)continue;
+    if(apariciones.get(v.cliente) === 1)return v.cliente;
+   }
+   return null;
+   }
+
 // ==========================================
 // CASOS DE PRUEBA (Completo, 1 elemento, Vacío)
 // ==========================================
@@ -299,7 +334,8 @@ module.exports = {
   ventaMayor, ticketPromedio, ventasPorCiudad, ventasPorCiudadM, valorVenta,
   totalPorCiudad, totalPorCiudadM, unidadesPorProducto, topProductosPorValor, ventasDelDia,
   clientesRecurrentes, totalCiudadCadena, totalCiudadUnaPasada, clientesRecurrentesSet,
-  comprasPorCliente, clientesRecurrentesMap, comboRegaloFuerzaBruta, comboRegaloOptimizado
+  comprasPorCliente, clientesRecurrentesMap, comboRegaloFuerzaBruta, comboRegaloOptimizado,
+   productoEstrellaPorCiudad, primerClienteUnico
 };
 
 
