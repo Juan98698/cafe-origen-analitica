@@ -1,10 +1,10 @@
-# Informe de Rendimiento · Café Origen v1.0
+# Rendimiento · Café Origen v1.0
 
 Documento técnico elaborado para la integración de Café Origen con la plataforma del marketplace. Resume el comportamiento real del sistema en tiempo y memoria a partir de mediciones empíricas, proyecta su escalabilidad y define el plan de optimización.
 
 ---
 
-> Las secciones 1 a 4 conservan el diagnóstico de la v0.2. La sección 5 reúne los resultados de la v1.0.
+Las secciones 1 a 4 conservan el diagnóstico de la v0.2. Los resultados de la entrega están en la sección 5.
 
 ## 1. Tabla de Rendimiento del Motor
 
@@ -70,35 +70,35 @@ Para resolver el problema crítico de **`clientesRecurrentes`** sin complejidade
 
 ## 5. Reporte v1.0
 
-| Función | Tiempo | Espacio adicional | Qué hace |
+| Función | Tiempo | Memoria adicional | Decisión |
 | --- | --- | --- | --- |
-| `comprasPorCliente` y `clientesRecurrentesMap` | O(n) promedio | O(c) | Cuenta compras por cliente y devuelve quienes repiten. |
-| `clientesRecurrentesSet` | O(n) promedio | O(c) | Una pasada con dos conjuntos. Es la versión del reporte. |
-| `comboRegaloFuerzaBruta` | O(m²) | O(1) | Prueba pares hasta encontrar un precio exacto. |
-| `comboRegaloOptimizado` | O(m) promedio | O(m) | Guarda precios y busca el complemento con un mapa. |
-| `productoEstrellaPorCiudad` | O(n) promedio | O(g) | Cuenta por ciudad y producto y luego elige el más frecuente de cada ciudad. |
-| `primerClienteUnico` | O(n) promedio | O(c) | Cuenta las compras válidas y recorre las ventas para elegir al primero. |
-| `mejorSemanaBruta` | O(d × k) | O(1) | Vuelve a sumar los k días de cada ventana. |
-| `mejorSemana` | O(d) | O(1) | Reutiliza la suma de la ventana anterior. |
-| `parMasCercano` | O(m log m) | O(m) | Ordena una copia del catálogo y avanza los punteros en O(m). |
+| `comprasPorCliente` y `clientesRecurrentesMap` | O(n) promedio | O(c) | Cuentan las compras por cliente y eligen los que repiten. |
+| `clientesRecurrentesSet` | O(n) promedio | O(c) | Registra vistos y recurrentes en una pasada. Es la versión del reporte. |
+| `comboRegaloFuerzaBruta` | O(m²) | O(1) | Prueba pares. Sirve como referencia en las pruebas. |
+| `comboRegaloOptimizado` | O(m) promedio | O(m) | Guarda precios y busca el precio faltante en un mapa. |
+| `productoEstrellaPorCiudad` | O(n) promedio | O(g) | Cuenta por ciudad y producto y luego elige el más frecuente. |
+| `primerClienteUnico` | O(n) promedio | O(c) | Cuenta las compras válidas y elige al primero que hizo una sola. |
+| `mejorSemanaBruta` | O(d × k) | O(1) | Suma los k días de cada ventana desde cero. |
+| `mejorSemana` | O(d) | O(1) | Parte de la primera suma y actualiza un día por extremo. |
+| `parMasCercano` | O(m log m) | O(m) | Ordena una copia del catálogo. Después los punteros recorren O(m). |
 
-`n` es la cantidad de ventas, `c` el número de clientes, `g` los pares distintos de ciudad y producto, `m` el tamaño del catálogo, `d` el número de días y `k` el tamaño de la ventana. El ranking por ingresos de la tabla histórica ordena los productos agrupados. Si crece esa cantidad, para `p` productos su tiempo es O(n + p log p) y su espacio adicional O(p).
+`n` es el número de ventas, `c` los clientes distintos, `g` los pares distintos de ciudad y producto, `m` los productos del catálogo, `d` los días y `k` los días de la ventana. Para `p` productos vendidos, el ranking de ingresos cuesta O(n + p log p) y usa O(p) de memoria. El reporte usa `clientesRecurrentesSet`, `comboRegaloOptimizado` y `mejorSemana` como rutas de cálculo. Los algoritmos de fuerza bruta quedan como referencia de comparación.
 
-### Comparación con 10.000 y 100.000 ventas
+### Comparación v0.1 vs. v1.0
 
-`node src/comparar-reportes.js` genera un lote por tamaño y ejecuta las dos versiones sobre las mismas ventas. Usa una pasada de calentamiento y reporta la mediana de cinco pasadas. Incluye cálculos y formato. Excluye generación de los datos y escritura en la terminal.
+`node src/comparar-reportes.js` recupera el código de la v0.1 del commit `2143495` y ejecuta ambas versiones con el mismo lote generado para cada tamaño. Cada medición incluye el inicio de Node, la carga del lote, el cálculo, el formato y la escritura de la salida capturada. El lote se genera antes del reloj para que las dos versiones reciban las mismas ventas. La tabla muestra la mediana de cinco ejecuciones por versión en Node.js 24.24.0.
 
-| Ventas | Resumen v0.1 | Reporte v1.0 |
+| Ventas | v0.1 | v1.0 |
 | ---: | ---: | ---: |
-| 10.000 | 6 ms | 9 ms |
-| 100.000 | 57 ms | 99 ms |
+| 10.000 | 66,378 ms | 75,753 ms |
+| 100.000 | 353,382 ms | 401,680 ms |
 
-Esta corrida se hizo en un entorno JavaScript con reloj de milisegundos. El resumen histórico del MiniReto 4 ya era lineal para el catálogo y las ciudades de la muestra. Cubría totales, agrupaciones, ranking y ventas por fecha. La v1.0 tarda más porque agrega varias consultas. Para recurrentes, el cambio medido en el MiniReto 9 fue de 517,919 ms con ciclos anidados a 5,297 ms con `Set` en 10.000 ventas. Con 100.000 ventas, la versión de `Set` registró 13,738 ms en aquella prueba.
+La v0.1 del MiniReto 4 calculaba los indicadores básicos. La v1.0 tarda más en esta comparación porque agrega recurrentes, producto estrella, combos, cupón y mejor semana. La mejora de clientes recurrentes se mide por separado. En el MiniReto 9, con 10.000 ventas, el cálculo pasó de 517,919 ms con ciclos anidados a 5,297 ms con `Set`.
 
-En la prueba del flujo de 100.000 ventas, la generación y los cálculos con salida capturada tomaron 143 ms en conjunto. El objetivo del marketplace es responder en menos de un segundo. Para verificar el tiempo con la consola real, ejecuta `node src/reporte.js 100000` y mide en el equipo de entrega.
+También medí el comando de entrega tal como se usa, con generación de datos y todas las secciones. `node src/reporte.js 100000` tomó **0,140 s**, por debajo del límite de 5 s. La comparación y la ejecución del comando se hicieron desde un clon nuevo. [Ejecución en GitHub Actions](https://github.com/Juan98698/cafe-origen-analitica/actions/runs/50384396531).
 
-### Proyección y memoria
+### Proyección y uso de memoria
 
-Si se mantiene la proporción de ciudades, productos y clientes, extrapolar desde 99 ms da cerca de 990 ms para un millón de ventas en el cálculo y formato del reporte. Es una estimación. El tiempo puede variar por la memoria disponible y el recolector de basura.
+Si la distribución de clientes y productos es parecida, multiplicar por diez los 0,140 s de la prueba con 100.000 ventas da una referencia de 1,4 s para un millón. Es una proyección. La carga de datos, la memoria y el recolector de basura pueden cambiar ese tiempo.
 
-Los mayores consumos de memoria vienen del arreglo de ventas generado, del filtro por fecha y de guardar clientes distintos para los conteos. El catálogo y la serie diaria fija ocupan poco. El reporte limita la muestra de clientes recurrentes a diez nombres y siempre muestra el conteo completo.
+El costo de memoria crece al mantener el arreglo de ventas y los conteos por cliente. El filtro por fecha guarda las ventas coincidentes. En la consola se muestran hasta diez ejemplos de clientes recurrentes y el conteo completo.
