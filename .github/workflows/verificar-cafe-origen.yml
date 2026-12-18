@@ -1,0 +1,48 @@
+name: Verificar Café Origen v1.0
+on:
+  create:
+  push:
+    branches:
+      - verificacion/cafe-origen-v1
+permissions:
+  contents: read
+jobs:
+  verificar:
+    if: github.ref == 'refs/heads/verificacion/cafe-origen-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Clonar el repositorio y ejecutar las verificaciones
+        shell: bash
+        run: |
+          git clone --branch verificacion/cafe-origen-v1 https://github.com/Juan98698/cafe-origen-analitica.git "$RUNNER_TEMP/cafe-origen"
+          cd "$RUNNER_TEMP/cafe-origen"
+          git rev-parse HEAD
+          node --version
+          node src/verificar.js
+          node src/medir.js
+          node src/comparar-reportes.js
+          python3 - <<'PY'
+          import subprocess
+          from time import perf_counter
+
+          base = subprocess.run(["node", "src/reporte.js"], check=True, capture_output=True, text=True).stdout
+          assert "$ 985.000" in base and "$ 3.670.000" in base and "C04" in base
+          for cantidad in ("10000", "100000"):
+              inicio = perf_counter()
+              salida = subprocess.run(["node", "src/reporte.js", cantidad], check=True, capture_output=True, text=True).stdout
+              tiempo = perf_counter() - inicio
+              secciones = [
+                  "Resumen general", "Ventas por ciudad", "Unidades vendidas por producto",
+                  "Top 3 de productos por ingresos", "Ventas por fecha", "Clientes recurrentes",
+                  "Producto estrella por ciudad", "Combo exacto", "Mejor combo",
+                  "Cliente para cupón", "Mejor semana de septiembre"
+              ]
+              assert all(seccion in salida for seccion in secciones), salida
+              assert "NaN" not in salida and "undefined" not in salida
+              assert tiempo < 5, tiempo
+              print(f"Reporte completo con {cantidad} ventas: {tiempo:.3f} s")
+          invalido = subprocess.run(["node", "src/reporte.js", "0"], capture_output=True, text=True)
+          assert invalido.returncode == 1 and "Uso:" in invalido.stderr
+          PY
+          test -z "$(git status --porcelain)"

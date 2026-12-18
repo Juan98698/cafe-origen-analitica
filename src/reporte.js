@@ -76,11 +76,11 @@ function mostrarReporte(ventas, salida = console) {
   salida.log("Mejor combo hasta " + formatoDinero(presupuesto),
     describirPar(parMasCercano(catalogo, presupuesto)));
 
-  salida.log("\nPrimer cliente de una sola compra:", primerClienteUnico(ventas) ?? "Sin candidato");
+  salida.log("\nCliente para cupón (una sola compra):", primerClienteUnico(ventas) ?? "Sin candidato");
 
   const dias = 7;
   const mejor = mejorSemana(ventasDiarias, dias);
-  salida.log("\nMejor semana (serie diaria de ejemplo)");
+  salida.log("\nMejor semana de septiembre");
   salida.log("Días", mejor.inicio + 1, "a", mejor.inicio + dias,
     "· Total:", formatoDinero(mejor.total * 1000));
 }
