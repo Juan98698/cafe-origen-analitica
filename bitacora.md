@@ -534,3 +534,27 @@ Con $100.000, empecé probando $18.000 con $120.000 y con $95.000. Ambas sumas s
 | `parMasCercano` | O(m log m) por el ordenamiento. Los punteros recorren O(m). | O(m) por la copia del catálogo. |
 
 En la tabla, `n` es el número de días, `k` el tamaño de la ventana y `m` el número de productos. También probé una ventana vacía, un empate y un catálogo con un solo producto.
+
+
+## MiniReto 12 · Cierre de Café Origen v1.0
+
+Dejé el reporte en un solo comando. Sin argumentos usa las 12 ventas de ejemplo. Si le paso un número entero positivo, genera esa cantidad de ventas. Usé `Set` para los clientes recurrentes porque así el reporte evita comparar cada compra con todas las demás.
+
+Con los datos de ejemplo comprobé $985.000 en ventas, 21 unidades, tres clientes recurrentes y a C04 como candidato al cupón. El combo exacto de $87.000 salió con Huila 500 g y Sierra 500 g. El mejor combo hasta $100.000 quedó en $97.000. La mejor semana sale de la serie diaria de ejemplo.
+
+Probé el reporte con 10.000 y 100.000 ventas generadas, además de revisar el mensaje para argumentos inválidos. Guardé los tiempos y cómo reproducirlos en [RENDIMIENTO.md](RENDIMIENTO.md).
+
+| MiniReto | Qué quedó en el proyecto |
+| --- | --- |
+| 1 | Cargué y exploré las 12 ventas. Anoté cómo tratar los datos raros. |
+| 2 | Calculé ingresos, unidades, venta mayor, ticket y total por ciudad con ciclos. |
+| 3 | Comparé ciclos y métodos de arreglos. Agrupé ciudades y productos y armé el top 3. |
+| 4 | Armé el primer reporte y revisé ciudades duplicadas y fechas sin ventas. |
+| 5 | Generé más ventas y conté operaciones para ver cómo crecen los recorridos. |
+| 6 | Medí dónde se frenaba la búsqueda de clientes recurrentes. |
+| 7 | Comparé el uso de memoria de la cadena de métodos y la versión de una pasada. |
+| 8 | Consolidé los tiempos y las decisiones en el informe técnico. |
+| 9 | Guardé clientes en `Set` y `Map` para evitar recorridos repetidos. |
+| 10 | Usé mapas para buscar combos exactos, contar el producto estrella y elegir un cliente para el cupón. |
+| 11 | Reutilicé las sumas de la mejor semana y probé dos punteros para acercarme al presupuesto. |
+| 12 | Integré los análisis, probé el reporte con más datos y cerré la documentación. |

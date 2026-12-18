@@ -1,8 +1,10 @@
-# Informe de Rendimiento: Motor de Analítica (v0.2)
+# Informe de Rendimiento · Café Origen v1.0
 
 Documento técnico elaborado para la integración de Café Origen con la plataforma del marketplace. Resume el comportamiento real del sistema en tiempo y memoria a partir de mediciones empíricas, proyecta su escalabilidad y define el plan de optimización.
 
 ---
+
+> Las secciones 1 a 4 conservan el diagnóstico de la v0.2. La sección 5 reúne los resultados de la v1.0.
 
 ## 1. Tabla de Rendimiento del Motor
 
@@ -65,3 +67,38 @@ Para resolver el problema crítico de **`clientesRecurrentes`** sin complejidade
   * Luego, solo extraemos los clientes cuyo contador sea mayor a 1.
 * **Beneficio esperado:**  
   La función pasará de tardar más de 2 horas a resolverse en **menos de 1 segundo** para el millón de ventas (transformándose de $O(n^2)$ a $O(n)$ en tiempo).
+
+## 5. Reporte v1.0
+
+| Función | Tiempo | Espacio adicional | Qué hace |
+| --- | --- | --- | --- |
+| `comprasPorCliente` y `clientesRecurrentesMap` | O(n) promedio | O(c) | Cuenta compras por cliente y devuelve quienes repiten. |
+| `clientesRecurrentesSet` | O(n) promedio | O(c) | Una pasada con dos conjuntos. Es la versión del reporte. |
+| `comboRegaloFuerzaBruta` | O(m²) | O(1) | Prueba pares hasta encontrar un precio exacto. |
+| `comboRegaloOptimizado` | O(m) promedio | O(m) | Guarda precios y busca el complemento con un mapa. |
+| `productoEstrellaPorCiudad` | O(n) promedio | O(g) | Cuenta por ciudad y producto y luego elige el más frecuente de cada ciudad. |
+| `primerClienteUnico` | O(n) promedio | O(c) | Cuenta las compras válidas y recorre las ventas para elegir al primero. |
+| `mejorSemanaBruta` | O(d × k) | O(1) | Vuelve a sumar los k días de cada ventana. |
+| `mejorSemana` | O(d) | O(1) | Reutiliza la suma de la ventana anterior. |
+| `parMasCercano` | O(m log m) | O(m) | Ordena una copia del catálogo y avanza los punteros en O(m). |
+
+`n` es la cantidad de ventas, `c` el número de clientes, `g` los pares distintos de ciudad y producto, `m` el tamaño del catálogo, `d` el número de días y `k` el tamaño de la ventana. El ranking por ingresos de la tabla histórica ordena los productos agrupados. Si crece esa cantidad, para `p` productos su tiempo es O(n + p log p) y su espacio adicional O(p).
+
+### Comparación con 10.000 y 100.000 ventas
+
+`node src/comparar-reportes.js` genera un lote por tamaño y ejecuta las dos versiones sobre las mismas ventas. Usa una pasada de calentamiento y reporta la mediana de cinco pasadas. Incluye cálculos y formato. Excluye generación de los datos y escritura en la terminal.
+
+| Ventas | Resumen v0.1 | Reporte v1.0 |
+| ---: | ---: | ---: |
+| 10.000 | 6 ms | 9 ms |
+| 100.000 | 57 ms | 99 ms |
+
+Esta corrida se hizo en un entorno JavaScript con reloj de milisegundos. El resumen histórico del MiniReto 4 ya era lineal para el catálogo y las ciudades de la muestra. Cubría totales, agrupaciones, ranking y ventas por fecha. La v1.0 tarda más porque agrega varias consultas. Para recurrentes, el cambio medido en el MiniReto 9 fue de 517,919 ms con ciclos anidados a 5,297 ms con `Set` en 10.000 ventas. Con 100.000 ventas, la versión de `Set` registró 13,738 ms en aquella prueba.
+
+En la prueba del flujo de 100.000 ventas, la generación y los cálculos con salida capturada tomaron 143 ms en conjunto. El objetivo del marketplace es responder en menos de un segundo. Para verificar el tiempo con la consola real, ejecuta `node src/reporte.js 100000` y mide en el equipo de entrega.
+
+### Proyección y memoria
+
+Si se mantiene la proporción de ciudades, productos y clientes, extrapolar desde 99 ms da cerca de 990 ms para un millón de ventas en el cálculo y formato del reporte. Es una estimación. El tiempo puede variar por la memoria disponible y el recolector de basura.
+
+Los mayores consumos de memoria vienen del arreglo de ventas generado, del filtro por fecha y de guardar clientes distintos para los conteos. El catálogo y la serie diaria fija ocupan poco. El reporte limita la muestra de clientes recurrentes a diez nombres y siempre muestra el conteo completo.

@@ -1,58 +1,28 @@
-# Café Origen - Analítica de Ventas (v0.1)
+# Café Origen · Analítica de Ventas v1.0
 
-Motor de procesamiento y analítica de datos comerciales para **Café Origen**, una tienda especializada en café colombiano y accesorios de preparación. Desarrollado en JavaScript puro sobre el entorno Node.js, bajo un enfoque de funciones puras, programación defensiva y formatos legibles para la toma de decisiones gerenciales.
+Motor de analítica de ventas en JavaScript para una tostadora de café de Medellín. Genera un reporte por consola con ingresos, unidades, ticket promedio, venta mayor, totales por ciudad y por producto, los tres productos que más ingresan y un resumen por fecha.
 
----
+La versión 1.0 agrega clientes recurrentes, producto estrella por ciudad, dos sugerencias de combos y un cliente elegible para un cupón. Muestra también la mejor ventana de siete días de una serie de 30 totales diarios de ejemplo.
 
-## 📌 ¿Qué preguntas de negocio responde este motor?
+## Cómo ejecutar el proyecto
 
-1. **Ingresos y volumen total:** ¿Cuánto dinero total ha ingresado al negocio y cuántas unidades físicas de producto se han despachado?
-2. **Ticket promedio:** ¿Cuál es el valor promedio de compra por cada factura o cliente efectivo?
-3. **Venta destacada:** ¿Cuál fue la transacción récord del periodo, cuál fue su importe y en qué ciudad se realizó?
-4. **Desempeño geográfico:** ¿Cuánto dinero recaudó cada ciudad (normalizando datos para evitar duplicidades por mayúsculas o espacios)?
-5. **Inventario y demanda:** ¿Cuántas unidades se vendieron de cada producto del catálogo?
-6. **Top 3 de productos estrella:** ¿Cuáles son los productos que más dinero aportaron a los ingresos globales (ordenados por valor monetario sin alterar los datos originales)?
-7. **Análisis temporal por fecha:** ¿Cómo se comportaron las ventas en un día determinado, manejando de forma segura y sin errores (`NaN` o caídas) los días sin transacciones?
+Usa Node.js 18 o posterior. El proyecto funciona sin instalar dependencias.
 
----
-
-## 🚀 ¿Cómo ejecutar el proyecto?
-
-Asegúrate de tener instalado [Node.js](https://nodejs.org/). Abre tu terminal en la raíz del proyecto y ejecuta:
-
-### 1. Generar el reporte ejecutivo gerencial
-Muestra en consola el informe consolidado con formato en pesos colombianos (`COP`), tablas alineadas y comparativa por fecha:
-```bash
-node src/reporte.js
+```sh
+node src/reporte.js            # usa las 12 ventas de ejemplo
+node src/reporte.js 10000      # genera 10.000 ventas
+node src/reporte.js 100000     # genera 100.000 ventas
+node src/verificar.js          # verifica los cálculos y casos borde
+node src/medir.js              # mide operaciones y compara las dos ventanas
+node src/comparar-reportes.js  # compara el tiempo de v0.1 y v1.0
+node src/explorar.js           # muestra los datos de ejemplo
 ```
 
-### 2. Ejecutar la suite de pruebas y verificación
-Valida que las funciones analíticas (ciclos tradicionales vs. métodos funcionales como `reduce`) arrojen resultados idénticos y consistentes:
-```bash
-node src/verificar.js
-```
+Si pasas un argumento al reporte, debe ser un entero positivo. Los datos generados cambian en cada corrida. Los montos se muestran en pesos colombianos.
 
-### 3. Medición de rendimiento y escalabilidad (Big O)
-Genera datos sintéticos a escala y mide el número de operaciones de las funciones:
-```bash
-node src/medir.js
-```
+## Archivos del proyecto
 
-### 4. Exploración de datos crudos
-Permite inspeccionar la estructura de los registros originales:
-```bash
-node src/explorar.js
-```
-
----
-
-## 📂 Estructura del Proyecto
-
-* **`src/datos.js`**: Conjunto de datos con los registros de ventas de la tienda.
-* **`src/analitica.js`**: Módulo central de funciones puras de procesamiento, cálculo de métricas y transformaciones.
-* **`src/reporte.js`**: Script de presentación ejecutiva que formatea los datos en consola para la gerencia.
-* **`src/generador.js`**: Generador de ventas aleatorias realistas para pruebas de escalabilidad.
-* **`src/medir.js`**: Banco de pruebas de complejidad algorítmica con funciones instrumentadas.
-* **`src/verificar.js`**: Script de pruebas automatizadas que compara implementaciones imperativas y declarativas.
-* **`src/explorar.js`**: Script de inspección inicial de datos.
-* **`bitacora.md`**: Registro exhaustivo con el diccionario de datos, decisiones de calidad, preguntas funcionales, depuración sistemática y análisis Big O.
+- [`src/datos.js`](src/datos.js), [`src/catalogo.js`](src/catalogo.js) y [`src/generador.js`](src/generador.js) contienen las muestras de ventas, el catálogo y el generador.
+- [`src/analitica.js`](src/analitica.js) contiene los cálculos. [`src/reporte.js`](src/reporte.js) los integra en el reporte que ve la gerente.
+- [`bitacora.md`](bitacora.md) guarda las pruebas, trazas y decisiones de los mini retos.
+- [`RENDIMIENTO.md`](RENDIMIENTO.md) reúne las complejidades, mediciones y la comparación de versiones.
