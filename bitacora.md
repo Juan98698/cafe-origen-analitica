@@ -503,3 +503,45 @@ Identifica al primer cliente en orden de aparición que realizó una sola compra
 | `comboRegaloOptimizado` | **$O(n)$** | $O(n)$ | Un solo recorrido por el catálogo con búsqueda del complemento en `Map` ($O(1)$). |
 | `productoEstrellaPorCiudad` | **$O(n)$** | $O(n)$ | Primer recorrido $O(n)$ y segundo bloque sobre un total de entradas $\le n$ ($O(2n) \to O(n)$). En memoria almacena hasta $O(C + \sum P_i) \le O(n)$. |
 | `primerClienteUnico` | **$O(n)$** | $O(n)$ | Dos recorridos consecutivos no anidados ($O(n) + O(n) = O(2n) \to O(n)$) y un `Map` de hasta $k \le n$ clientes únicos. |
+
+## MiniReto 11 · Ventana deslizante y dos punteros
+
+Primero sumé cada grupo de siete días desde cero. Después aproveché que dos ventanas seguidas comparten seis días. A la suma anterior le resto el valor que sale y le agrego el que entra. Si dos ventanas dan el mismo total, guardo la primera.
+
+| Ventana | Sale | Entra | Total en miles de COP |
+| --- | ---: | ---: | ---: |
+| Días 1 a 7 | | | 3.230 |
+| Días 2 a 8 | 320 | 300 | 3.210 |
+| Días 3 a 9 | 410 | 290 | 3.090 |
+
+Las dos versiones coincidieron. La mejor semana de septiembre arrancó el 24 (índice 23) y terminó el 30, con $3.670.000 en ventas. También dieron el mismo total e índice con 100.000 días generados. En una corrida con Node.js, la fuerza bruta tardó 1,716 ms y la ventana, 0,629 ms. Los tiempos varían según la corrida. Con `k = 7`, ambas crecen de forma lineal en número de días, aunque la segunda hace menos sumas.
+
+Para buscar un combo ordené una copia del catálogo. Si el par se pasa del presupuesto, bajo el precio del lado derecho. Si cabe, guardo el mejor y subo el del lado izquierdo para intentar acercarme más.
+
+| Presupuesto | Resultado |
+| ---: | --- |
+| $100.000 | Filtros de papel x100 y Origen Huila 1 kg por $97.000 |
+| $140.000 | Origen Sierra 500 g y Prensa francesa por $140.000 |
+| $40.000 | `null`. El par más barato cuesta $44.000. |
+
+Con $100.000 de presupuesto, seguí los precios de ambos extremos. Si la suma se pasa, incluso con el precio más bajo disponible, puedo descartar el extremo derecho. Si cabe, los demás precios a su izquierda solo bajarían la suma, así que avanzo el puntero izquierdo.
+
+| Paso | Izquierdo | Derecho | Suma | Qué hice |
+| ---: | ---: | ---: | ---: | --- |
+| 1 | $18.000 | $120.000 | $138.000 | Bajé el derecho porque se pasaba. |
+| 2 | $18.000 | $95.000 | $113.000 | Volví a bajar el derecho porque se pasaba. |
+| 3 | $18.000 | $79.000 | $97.000 | Guardé el par y avancé el izquierdo para probar uno más cercano. |
+| 4 | $26.000 | $79.000 | $105.000 | Bajé el derecho porque se pasaba. |
+| 5 | $26.000 | $45.000 | $71.000 | Conservé el mejor y avancé el izquierdo. |
+| 6 | $35.000 | $45.000 | $80.000 | Conservé el mejor y avancé el izquierdo. |
+| 7 | $42.000 | $45.000 | $87.000 | Conservé el mejor y avancé el izquierdo. Los punteros se juntaron. |
+
+Me quedé con $97.000, el mayor total que encontré dentro del presupuesto.
+
+| Función | Tiempo | Espacio adicional |
+| --- | --- | --- |
+| `mejorSemanaBruta` | O(n × k) | O(1) |
+| `mejorSemana` | O(n) | O(1) |
+| `parMasCercano` | O(m log m) por el ordenamiento. Los punteros recorren O(m). | O(m) por la copia del catálogo. |
+
+En la tabla, `n` es el número de días, `k` el tamaño de la ventana y `m` el número de productos. También probé una ventana vacía, un empate y un catálogo con un solo producto.

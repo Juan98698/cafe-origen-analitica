@@ -1,3 +1,5 @@
+const { performance } = require("node:perf_hooks");
+const { mejorSemanaBruta, mejorSemana } = require("./analitica.js");
 const { generarVentas } = require("./generador.js");
 const { ventas } = require("./datos.js");
 const valorVenta = (venta) => venta.cantidad * venta.precio;
@@ -107,3 +109,24 @@ for (const n of tamanos) {
 
 // 7. CUANDO TERMINA EL CICLO, MOSTRAMOS LA TABLA:
 console.table(resultados);
+
+const dias = Array.from({ length: 100000 }, () => Math.floor(Math.random() * 1000));
+const k = 7;
+const inicioBruta = performance.now();
+const bruta = mejorSemanaBruta(dias, k);
+const tiempoBruta = performance.now() - inicioBruta;
+
+const inicioVentana = performance.now();
+const ventana = mejorSemana(dias, k);
+const tiempoVentana = performance.now() - inicioVentana;
+
+if (bruta.total !== ventana.total || bruta.inicio !== ventana.inicio) {
+  throw new Error("Las versiones de mejorSemana dieron resultados distintos");
+}
+
+console.log("\nMejor semana en 100.000 días generados (k = 7)");
+console.table([
+  { Método: "Fuerza bruta", "Tiempo (ms)": tiempoBruta.toFixed(3) },
+  { Método: "Ventana deslizante", "Tiempo (ms)": tiempoVentana.toFixed(3) }
+]);
+console.log("Mismo resultado en ambas versiones:", ventana);
