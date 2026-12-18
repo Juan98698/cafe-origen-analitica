@@ -15,12 +15,15 @@ jobs:
       - name: Clonar el repositorio y ejecutar las verificaciones
         shell: bash
         run: |
-          git clone --branch entrega/v1.0 https://github.com/Juan98698/cafe-origen-analitica.git "$RUNNER_TEMP/cafe-origen"
+          git clone https://github.com/Juan98698/cafe-origen-analitica.git "$RUNNER_TEMP/cafe-origen"
           cd "$RUNNER_TEMP/cafe-origen"
+          test "$(git symbolic-ref --short HEAD)" = main
           test "$(git rev-parse HEAD)" = "34b44a9824662212c6d29785fe89fa88fb718bcc"
           git rev-parse HEAD
           node --version
-          node src/verificar.js
+          salida_pruebas="$(node src/verificar.js)"
+          printf '%s\n' "$salida_pruebas"
+          [[ "$salida_pruebas" != *DIFERENTE* ]]
           node src/medir.js
           node src/comparar-reportes.js
           python3 - <<'PY'
