@@ -1,5 +1,6 @@
+const assert = require("node:assert/strict");
 const { catalogo } = require("./catalogo.js");
-const { ventas } = require("./datos.js");
+const { ventas, ventasDiarias } = require("./datos.js");
 const {
   totalVendido, totalVendidoM,
   unidadesVendidas, unidadesVendidasM,
@@ -7,7 +8,8 @@ const {
   ticketPromedio, valorVenta, totalPorCiudad,
   totalPorCiudadM, unidadesPorProducto, topProductosPorValor, clientesRecurrentes,
   totalCiudadCadena, totalCiudadUnaPasada, clientesRecurrentesMap, clientesRecurrentesSet,
-   comprasPorCliente,comboRegaloFuerzaBruta, comboRegaloOptimizado, productoEstrellaPorCiudad, primerClienteUnico
+   comprasPorCliente,comboRegaloFuerzaBruta, comboRegaloOptimizado, productoEstrellaPorCiudad, primerClienteUnico,
+  mejorSemanaBruta, mejorSemana, parMasCercano
 } = require("./analitica.js");
 
 const { generarVentas } = require("./generador.js");
@@ -78,3 +80,29 @@ const ventasTodosRepetidos = [
 console.log("Primer único Día 1:", primerClienteUnico(ventas));
 console.log("Primer único vacío:", primerClienteUnico([]));
 console.log("Primer único todos repetidos:", primerClienteUnico(ventasTodosRepetidos));
+
+const mejorPeriodo = { total: 3670, inicio: 23 };
+assert.deepEqual(mejorSemanaBruta(ventasDiarias, 7), mejorPeriodo);
+assert.deepEqual(mejorSemana(ventasDiarias, 7), mejorPeriodo);
+
+for (const buscar of [mejorSemanaBruta, mejorSemana]) {
+  assert.deepEqual(buscar([], 7), { total: 0, inicio: -1 });
+  assert.deepEqual(buscar([5], 2), { total: 0, inicio: -1 });
+  assert.deepEqual(buscar([5], 0), { total: 0, inicio: -1 });
+  assert.deepEqual(buscar([5], 1.5), { total: 0, inicio: -1 });
+  assert.deepEqual(buscar([5], 1), { total: 5, inicio: 0 });
+  assert.deepEqual(buscar([1, 2, 1], 2), { total: 3, inicio: 0 });
+  assert.deepEqual(buscar([-3, -1, -2], 2), { total: -3, inicio: 1 });
+}
+
+const catalogoOriginal = [...catalogo];
+assert.deepEqual(parMasCercano(catalogo, 100000), [catalogo[3], catalogo[5]]);
+assert.deepEqual(parMasCercano(catalogo, 140000), [catalogo[2], catalogo[6]]);
+assert.equal(parMasCercano(catalogo, 40000), null);
+assert.equal(parMasCercano([], 100000), null);
+assert.equal(parMasCercano([catalogo[0]], 100000), null);
+assert.deepEqual(parMasCercano([{ precio: 20 }, { precio: 20 }], 40), [
+  { precio: 20 }, { precio: 20 }
+]);
+assert.deepEqual(catalogo, catalogoOriginal);
+console.log("Ventana deslizante y dos punteros: OK");

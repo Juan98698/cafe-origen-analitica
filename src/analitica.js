@@ -294,6 +294,85 @@ function primerClienteUnico(ventas){
    return null;
    }
 
+
+function mejorSemanaBruta(dias, k = 7) {
+  if (!Number.isInteger(k) || k < 1 || k > dias.length) {
+    return { total: 0, inicio: -1 };
+  }
+
+  let mejorTotal = -Infinity;
+  let mejorInicio = 0;
+
+  for (let inicio = 0; inicio <= dias.length - k; inicio++) {
+    let total = 0;
+    for (let dia = inicio; dia < inicio + k; dia++) {
+      total += dias[dia];
+    }
+
+    if (total > mejorTotal) {
+      mejorTotal = total;
+      mejorInicio = inicio;
+    }
+  }
+
+  return { total: mejorTotal, inicio: mejorInicio };
+}
+
+function mejorSemana(dias, k = 7) {
+  if (!Number.isInteger(k) || k < 1 || k > dias.length) {
+    return { total: 0, inicio: -1 };
+  }
+
+  let total = 0;
+  for (let dia = 0; dia < k; dia++) {
+    total += dias[dia];
+  }
+
+  let mejorTotal = total;
+  let mejorInicio = 0;
+
+  for (let dia = k; dia < dias.length; dia++) {
+    total += dias[dia] - dias[dia - k];
+    if (total > mejorTotal) {
+      mejorTotal = total;
+      mejorInicio = dia - k + 1;
+    }
+  }
+
+  return { total: mejorTotal, inicio: mejorInicio };
+}
+
+function parMasCercano(catalogo, presupuesto) {
+  if (catalogo.length < 2 || !Number.isFinite(presupuesto)) return null;
+
+  const ordenados = [...catalogo].sort((a, b) => a.precio - b.precio);
+  let izquierda = 0;
+  let derecha = ordenados.length - 1;
+  let mejorPar = null;
+  let mejorSuma = -Infinity;
+
+  while (izquierda < derecha) {
+    const primero = ordenados[izquierda];
+    const segundo = ordenados[derecha];
+    const suma = primero.precio + segundo.precio;
+
+    if (suma > presupuesto) {
+      derecha--;
+      continue;
+    }
+
+    if (suma === presupuesto) return [primero, segundo];
+
+    if (suma > mejorSuma) {
+      mejorSuma = suma;
+      mejorPar = [primero, segundo];
+    }
+    izquierda++;
+  }
+
+  return mejorPar;
+}
+
 // ==========================================
 // CASOS DE PRUEBA (Completo, 1 elemento, Vacío)
 // ==========================================
@@ -335,7 +414,7 @@ module.exports = {
   totalPorCiudad, totalPorCiudadM, unidadesPorProducto, topProductosPorValor, ventasDelDia,
   clientesRecurrentes, totalCiudadCadena, totalCiudadUnaPasada, clientesRecurrentesSet,
   comprasPorCliente, clientesRecurrentesMap, comboRegaloFuerzaBruta, comboRegaloOptimizado,
-   productoEstrellaPorCiudad, primerClienteUnico
+  productoEstrellaPorCiudad, primerClienteUnico, mejorSemanaBruta, mejorSemana, parMasCercano
 };
 
 

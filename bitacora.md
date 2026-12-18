@@ -503,3 +503,34 @@ Identifica al primer cliente en orden de aparición que realizó una sola compra
 | `comboRegaloOptimizado` | **$O(n)$** | $O(n)$ | Un solo recorrido por el catálogo con búsqueda del complemento en `Map` ($O(1)$). |
 | `productoEstrellaPorCiudad` | **$O(n)$** | $O(n)$ | Primer recorrido $O(n)$ y segundo bloque sobre un total de entradas $\le n$ ($O(2n) \to O(n)$). En memoria almacena hasta $O(C + \sum P_i) \le O(n)$. |
 | `primerClienteUnico` | **$O(n)$** | $O(n)$ | Dos recorridos consecutivos no anidados ($O(n) + O(n) = O(2n) \to O(n)$) y un `Map` de hasta $k \le n$ clientes únicos. |
+
+## MiniReto 11 · Ventana deslizante y dos punteros
+
+Primero sumé cada grupo de siete días desde cero. Después aproveché que dos ventanas seguidas comparten seis días. A la suma anterior le resto el valor que sale y le agrego el que entra. Si dos ventanas dan el mismo total, guardo la primera.
+
+| Ventana | Sale | Entra | Total en miles de COP |
+| --- | ---: | ---: | ---: |
+| Días 1 a 7 | | | 3.230 |
+| Días 2 a 8 | 320 | 300 | 3.210 |
+| Días 3 a 9 | 410 | 290 | 3.090 |
+| Días 24 a 30 | 360 | 370 | 3.670 |
+
+Las dos versiones coincidieron en los días 24 a 30 (índice 23). También dieron el mismo total e índice con 100.000 días generados. En una corrida de JavaScript con un reloj de milisegundos, la fuerza bruta tardó 13 ms y la ventana, 2 ms. Los tiempos varían según la corrida. Con `k = 7`, ambas crecen de forma lineal en número de días, aunque la segunda hace menos sumas.
+
+Para buscar un combo ordené una copia del catálogo. Si el par se pasa del presupuesto, bajo el precio del lado derecho. Si cabe, guardo el mejor y subo el del lado izquierdo para intentar acercarme más.
+
+| Presupuesto | Resultado |
+| ---: | --- |
+| $100.000 | Filtros de papel x100 y Origen Huila 1 kg por $97.000 |
+| $140.000 | Origen Sierra 500 g y Prensa francesa por $140.000 |
+| $40.000 | `null`. El par más barato cuesta $44.000. |
+
+Con $100.000, empecé probando $18.000 con $120.000 y con $95.000. Ambas sumas se pasaban. Al bajar a $79.000 encontré $97.000. Después probé $105.000, $71.000, $80.000 y $87.000. Al juntarse los punteros, $97.000 seguía siendo el mejor total.
+
+| Función | Tiempo | Espacio adicional |
+| --- | --- | --- |
+| `mejorSemanaBruta` | O(n × k) | O(1) |
+| `mejorSemana` | O(n) | O(1) |
+| `parMasCercano` | O(m log m) por el ordenamiento. Los punteros recorren O(m). | O(m) por la copia del catálogo. |
+
+En la tabla, `n` es el número de días, `k` el tamaño de la ventana y `m` el número de productos. También probé una ventana vacía, un empate y un catálogo con un solo producto.
