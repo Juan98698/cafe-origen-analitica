@@ -545,3 +545,37 @@ Me quedé con $97.000, el mayor total que encontré dentro del presupuesto.
 | `parMasCercano` | O(m log m) por el ordenamiento. Los punteros recorren O(m). | O(m) por la copia del catálogo. |
 
 En la tabla, `n` es el número de días, `k` el tamaño de la ventana y `m` el número de productos. También probé una ventana vacía, un empate y un catálogo con un solo producto.
+
+## MiniReto 12 · Cierre de Café Origen v1.0
+
+Dejé el reporte en un solo comando. Sin argumentos usa las 12 ventas de ejemplo. Si le paso un número entero positivo, genera esa cantidad de ventas. Usé `Set` para los clientes recurrentes porque así el reporte evita comparar cada compra con todas las demás.
+
+Con los datos de ejemplo comprobé $985.000 en ventas, 21 unidades, tres clientes recurrentes y a C04 como candidato al cupón. El combo exacto de $87.000 salió con Huila 500 g y Sierra 500 g. El mejor combo hasta $100.000 quedó en $97.000. La mejor semana sale de los totales diarios de septiembre.
+
+Probé el reporte con 10.000 y 100.000 ventas generadas, además de revisar el mensaje para argumentos inválidos. Guardé los tiempos y cómo reproducirlos en [RENDIMIENTO.md](RENDIMIENTO.md).
+
+| MiniReto | Qué quedó en el proyecto | Commit de referencia |
+| --- | --- | --- |
+| 1 | Cargué y exploré las 12 ventas. Anoté cómo tratar los datos raros. | [75fef3f](https://github.com/Juan98698/cafe-origen-analitica/commit/75fef3fe7736c14ff0ff5affb2f06ee59b380d16) |
+| 2 | Calculé ingresos, unidades, venta mayor, ticket y total por ciudad con ciclos. | [e713725](https://github.com/Juan98698/cafe-origen-analitica/commit/e7137259e7f7a341f499213c2abc29ea8d276aee) |
+| 3 | Comparé ciclos y métodos de arreglos. Agrupé ciudades y productos y armé el top 3. | [37cfaeb](https://github.com/Juan98698/cafe-origen-analitica/commit/37cfaeb631eb6f31ae435f0918edcdaec15da9e5) |
+| 4 | Armé el primer reporte y revisé ciudades duplicadas y fechas sin ventas. | [2143495](https://github.com/Juan98698/cafe-origen-analitica/commit/21434957942244e1faade8672d5257798be7e4b6) |
+| 5 | Generé más ventas y conté operaciones para ver cómo crecen los recorridos. | [2c04eaf](https://github.com/Juan98698/cafe-origen-analitica/commit/2c04eaf90888c86beea30262c18672a3a5432c39) |
+| 6 | Medí dónde se frenaba la búsqueda de clientes recurrentes. | [40861d2](https://github.com/Juan98698/cafe-origen-analitica/commit/40861d2b372098f62a49c6e8425233cc61f64e48) |
+| 7 | Comparé el uso de memoria de la cadena de métodos y la versión de una pasada. | [25f1f75](https://github.com/Juan98698/cafe-origen-analitica/commit/25f1f7568602af4910bb50246855b8cfdd3a1f44) |
+| 8 | Consolidé los tiempos y las decisiones en el informe técnico. | [7c95fb9](https://github.com/Juan98698/cafe-origen-analitica/commit/7c95fb9c7eba5a8d6493ab88135bb2eca28e444d) |
+| 9 | Guardé clientes en `Set` y `Map` para evitar recorridos repetidos. | [6a7173c](https://github.com/Juan98698/cafe-origen-analitica/commit/6a7173cf734334603b6c5ab91978b36c574626f3) |
+| 10 | Usé mapas para buscar combos exactos, contar el producto estrella y elegir un cliente para el cupón. | [10a1fc6](https://github.com/Juan98698/cafe-origen-analitica/commit/10a1fc6f7282bfc98c929c0845efbde5ca23561c) |
+| 11 | Reutilicé las sumas de la mejor semana y probé dos punteros para acercarme al presupuesto. | [c970aba](https://github.com/Juan98698/cafe-origen-analitica/commit/c970abac891d885180b0cd541f4863ff2cbc9d49) |
+| 12 | Integré los análisis, probé el reporte con más datos y cerré la documentación. | `feat(release): lanzar Café Origen v1.0 (MiniReto 12)` |
+
+### Cómo escogí cada optimización
+
+| Problema | Qué cambié |
+| --- | --- |
+| Total de una ciudad | Comparé la cadena de métodos con una sola pasada. Elegí acumular mientras recorro para evitar los arreglos intermedios. |
+| Clientes recurrentes | Cambié las búsquedas repetidas por un `Set`. Probé también `Map` para saber cuántas veces compró cada cliente. |
+| Combo exacto | Guardé precios en un `Map` y busqué cuánto faltaba para completar el valor de la tarjeta. |
+| Producto estrella y cupón | Conté primero en mapas. Después pude buscar el producto más frecuente y el primer cliente con un solo registro válido. |
+| Mejor semana | Reutilicé la suma de la ventana anterior porque seis de los siete días se repiten. |
+| Par dentro del presupuesto | Ordené los precios y moví un puntero según la suma. Así descarté varios pares con cada movimiento. |

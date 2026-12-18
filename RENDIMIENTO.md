@@ -1,8 +1,10 @@
-# Informe de Rendimiento: Motor de Analítica (v0.2)
+# Rendimiento · Café Origen v1.0
 
 Documento técnico elaborado para la integración de Café Origen con la plataforma del marketplace. Resume el comportamiento real del sistema en tiempo y memoria a partir de mediciones empíricas, proyecta su escalabilidad y define el plan de optimización.
 
 ---
+
+Las secciones 1 a 4 conservan el diagnóstico de la v0.2. Los resultados de la entrega están en la sección 5.
 
 ## 1. Tabla de Rendimiento del Motor
 
@@ -65,3 +67,38 @@ Para resolver el problema crítico de **`clientesRecurrentes`** sin complejidade
   * Luego, solo extraemos los clientes cuyo contador sea mayor a 1.
 * **Beneficio esperado:**  
   La función pasará de tardar más de 2 horas a resolverse en **menos de 1 segundo** para el millón de ventas (transformándose de $O(n^2)$ a $O(n)$ en tiempo).
+
+## 5. Reporte v1.0
+
+| Función | Tiempo | Memoria adicional | Decisión |
+| --- | --- | --- | --- |
+| `comprasPorCliente` y `clientesRecurrentesMap` | O(n) promedio | O(c) | Cuentan las compras por cliente y eligen los que repiten. |
+| `clientesRecurrentesSet` | O(n) promedio | O(c) | Registra vistos y recurrentes en una pasada. Es la versión del reporte. |
+| `comboRegaloFuerzaBruta` | O(m²) | O(1) | Prueba pares. Sirve como referencia en las pruebas. |
+| `comboRegaloOptimizado` | O(m) promedio | O(m) | Guarda precios y busca el precio faltante en un mapa. |
+| `productoEstrellaPorCiudad` | O(n) promedio | O(g) | Cuenta por ciudad y producto y luego elige el más frecuente. |
+| `primerClienteUnico` | O(n) promedio | O(c) | Cuenta las compras válidas y elige al primero que hizo una sola. |
+| `mejorSemanaBruta` | O(d × k) | O(1) | Suma los k días de cada ventana desde cero. |
+| `mejorSemana` | O(d) | O(1) | Parte de la primera suma y actualiza un día por extremo. |
+| `parMasCercano` | O(m log m) | O(m) | Ordena una copia del catálogo. Después los punteros recorren O(m). |
+
+`n` es el número de ventas, `c` los clientes distintos, `g` los pares distintos de ciudad y producto, `m` los productos del catálogo, `d` los días y `k` los días de la ventana. Para `p` productos vendidos, el ranking de ingresos cuesta O(n + p log p) y usa O(p) de memoria. El reporte usa `clientesRecurrentesSet`, `comboRegaloOptimizado` y `mejorSemana` como rutas de cálculo. Los algoritmos de fuerza bruta quedan como referencia de comparación.
+
+### Comparación v0.1 vs. v1.0
+
+`node src/comparar-reportes.js` recupera el código de la v0.1 del commit `2143495` y ejecuta ambas versiones con el mismo lote generado para cada tamaño. Cada medición incluye el inicio de Node, la carga del lote, el cálculo, el formato y la escritura de la salida capturada. El lote se genera antes del reloj para que las dos versiones reciban las mismas ventas. La tabla muestra la mediana de cinco ejecuciones por versión en Node.js 24.24.0.
+
+| Ventas | v0.1 | v1.0 |
+| ---: | ---: | ---: |
+| 10.000 | 66,378 ms | 75,753 ms |
+| 100.000 | 353,382 ms | 401,680 ms |
+
+La v0.1 del MiniReto 4 calculaba los indicadores básicos. La v1.0 tarda más en esta comparación porque agrega recurrentes, producto estrella, combos, cupón y mejor semana. La mejora de clientes recurrentes se mide por separado. En el MiniReto 9, con 10.000 ventas, el cálculo pasó de 517,919 ms con ciclos anidados a 5,297 ms con `Set`.
+
+También medí el comando de entrega tal como se usa, con generación de datos y todas las secciones. `node src/reporte.js 100000` tomó **0,140 s**, por debajo del límite de 5 s. La comparación y la ejecución del comando se hicieron desde un clon nuevo. [Ejecución en GitHub Actions](https://github.com/Juan98698/cafe-origen-analitica/actions/runs/50384396531).
+
+### Proyección y uso de memoria
+
+Si la distribución de clientes y productos es parecida, multiplicar por diez los 0,140 s de la prueba con 100.000 ventas da una referencia de 1,4 s para un millón. Es una proyección. La carga de datos, la memoria y el recolector de basura pueden cambiar ese tiempo.
+
+El costo de memoria crece al mantener el arreglo de ventas y los conteos por cliente. El filtro por fecha guarda las ventas coincidentes. En la consola se muestran hasta diez ejemplos de clientes recurrentes y el conteo completo.
