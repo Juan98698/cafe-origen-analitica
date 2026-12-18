@@ -1,0 +1,31 @@
+name: Verificar el ZIP público de Café Origen
+on:
+  push:
+    branches:
+      - main
+      - verificacion/cafe-origen-v1
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      REPOSITORIO: ${{ github.server_url }}/${{ github.repository }}
+      REVISION: ${{ github.sha }}
+      NOMBRE_REPO: ${{ github.event.repository.name }}
+    steps:
+      - name: Descargar sin credenciales y comprobar el ZIP de entrega
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location "$REPOSITORIO" --output /dev/null
+          curl --fail --silent --show-error --location "$REPOSITORIO/archive/$REVISION.zip" --output "$RUNNER_TEMP/cafe-origen-analitica.zip"
+          unzip -t "$RUNNER_TEMP/cafe-origen-analitica.zip"
+          unzip -q "$RUNNER_TEMP/cafe-origen-analitica.zip" -d "$RUNNER_TEMP/archive"
+          cd "$RUNNER_TEMP/archive/$NOMBRE_REPO-$REVISION"
+          test -s README.md && test -s RENDIMIENTO.md && test -s bitacora.md
+          salida_pruebas="$(node src/verificar.js)"
+          printf '%s\n' "$salida_pruebas"
+          [[ "$salida_pruebas" != *DIFERENTE* ]]
+          node src/medir.js
+          timeout 5s node src/reporte.js 100000
